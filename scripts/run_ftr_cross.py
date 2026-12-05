@@ -10,6 +10,7 @@ empty, the whole FTR is OCR'd once with Tesseract (needs data/tessdata/tur.train
 import argparse
 from pathlib import Path
 
+from arzname.analysis.gerceklesme import compare, describe
 from arzname.config import get_settings
 from arzname.extract.ftr import extract_ftr_page
 from arzname.extract.gerceklesme import extract_page
@@ -18,7 +19,6 @@ from arzname.llm.gemini import create_gemini_provider
 from arzname.parse.finder import find_ftr_table_pages
 from arzname.parse.ocr import ocr_page, read_cached_pages, tesseract_runner
 from arzname.parse.pdf import ParsedDocument, render_page_png
-from arzname.analysis.gerceklesme import compare, describe
 from arzname.validate.cross_checks import ftr_vs_realization
 from arzname.validate.language import advice_language_problems
 

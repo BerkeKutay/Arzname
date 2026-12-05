@@ -7,6 +7,7 @@ judges the result: it states the forecast, the actual, the difference and the ra
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
+from arzname.analysis.format import tr
 from arzname.schemas import Gerceklesme
 from arzname.validate.checks import RATIO_TOLERANCE
 
@@ -46,29 +47,23 @@ def compare(row: Gerceklesme) -> Karsilastirma:
     )
 
 
-def _tr(number: Decimal) -> str:
-    """Turkish number format: 31360 -> "31.360", -21.9 -> "-21,9"."""
-    text = f"{number:,f}"
-    return text.replace(",", "\0").replace(".", ",").replace("\0", ".")
-
-
 def describe(item: Karsilastirma) -> str:
     """One factual Turkish sentence for the summary. No judgement words."""
     head = f"{item.kalem} ({item.donem}): "
     if item.birim_metni == "%":
         return (
-            f"{head}tahmin %{_tr(item.tahmin)}, gerçekleşen %{_tr(item.gerceklesen)}; "
-            f"fark {_tr(item.fark)} puan."
+            f"{head}tahmin %{tr(item.tahmin)}, gerçekleşen %{tr(item.gerceklesen)}; "
+            f"fark {tr(item.fark)} puan."
         )
     text = (
-        f"{head}tahmin {_tr(item.tahmin)}, gerçekleşen {_tr(item.gerceklesen)} "
-        f"{item.birim_metni}; fark {_tr(item.fark)}"
+        f"{head}tahmin {tr(item.tahmin)}, gerçekleşen {tr(item.gerceklesen)} "
+        f"{item.birim_metni}; fark {tr(item.fark)}"
     )
     if item.oran is None:
         return text + "."
     ratio = item.oran.quantize(_ONE_PLACE, rounding=ROUND_HALF_UP)
-    text += f"; gerçekleşme oranı %{_tr(ratio)}"
+    text += f"; gerçekleşme oranı %{tr(ratio)}"
     if item.belge_orani is not None:
-        text += f" (belgede %{_tr(item.belge_orani)}"
+        text += f" (belgede %{tr(item.belge_orani)}"
         text += ", hesabımızdan farklı)" if item.uyusmayan_oran else ")"
     return text + "."

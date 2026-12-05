@@ -51,4 +51,5 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 
 ## Analysis (2026-12-05)
 - [x] `analysis/gerceklesme.py`: own ratio and difference per row, printed ratio kept for comparison, plain Turkish sentence (`describe`); `validate/language.py` scans generated text for advice words. HRKET Q1 2026: all 7 rows produced; our ratios match the printed ones within rounding.
-- [ ] Next: fund plan vs actual comparison (same style), then a per-IPO summary page that joins all three document types.
+- [x] `analysis/fon.py`: plan range vs our share (allocated amount / net funds); purposes paired by name similarity (threshold 0.75, one-to-one), unpaired ones reported as problems, never guessed. HRKET: 3/3 paired, all shares inside the planned ranges (55 / 22.5 / 22.5).
+- [ ] Next: per-IPO summary that joins all three document types, each number with its source. Open: plan shares are read as a share of NET funds (our assumption; the report text says "fonun").

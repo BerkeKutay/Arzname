@@ -9,11 +9,13 @@ import argparse
 from pathlib import Path
 from typing import Any
 
+from arzname.analysis.fon import compare_fund, describe_fund
 from arzname.config import get_settings
 from arzname.extract.fon import extract_plan_page, extract_usage_page
 from arzname.llm.client import RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
 from arzname.parse.pdf import ParsedDocument
+from arzname.validate.language import advice_language_problems
 
 LOG_PATH = Path("data/llm_calls.jsonl")
 
@@ -81,6 +83,17 @@ def main() -> None:
     print(f"  problems: {len(usage.problems)}")
     for problem in usage.problems:
         print(f"    [{problem.code}] {problem.message}")
+
+    if plan.income:
+        comparison = compare_fund(plan.plans, usage.rows, plan.income)
+        print("PLAN VS USAGE")
+        for item in comparison.items:
+            line = describe_fund(item)
+            print(f"  {line}")
+            for problem in advice_language_problems(line):
+                print(f"    [{problem.code}] {problem.message}")
+        for problem in comparison.problems:
+            print(f"    [{problem.code}] {problem.message}")
 
 
 if __name__ == "__main__":
