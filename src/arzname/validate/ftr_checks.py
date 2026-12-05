@@ -19,14 +19,14 @@ GROWTH = "yıllıkbüyüme"
 MARGIN_PAIRS = (("fvökmarjı", "fvök"), ("favökmarjı", "favök"))
 
 
-def _key(label: str) -> str:
+def label_key(label: str) -> str:
     """Compare labels without case, spaces and "(%)"; Turkish İ and I need extra care."""
     text = label.replace("İ", "i").replace("I", "ı").lower()
     return text.replace("(%)", "").replace(" ", "")
 
 
 def _series(forecasts: list[FtrTahmini], key: str) -> dict[int, Decimal]:
-    return {f.yil: f.deger.deger for f in forecasts if _key(f.kalem) == key}
+    return {f.yil: f.deger.deger for f in forecasts if label_key(f.kalem) == key}
 
 
 def _growth_problems(forecasts: list[FtrTahmini]) -> list[Problem]:

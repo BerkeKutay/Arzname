@@ -44,6 +44,7 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 - [x] Tesseract installed with brew; the Turkish model (`tur.traineddata`, tessdata_fast, 4 MB) is in `data/tessdata/` (git-ignored). Download it again from https://github.com/tesseract-ocr/tessdata_fast if it is missing.
 - [x] OCR of all 56 FTR pages is cached in `data/ocr/ftr/page_NNN.txt` (about 1 minute, free).
 - [x] Compare Tesseract alone with the vision model on the FTR forecast table: see `notes/hatalar.md` (vision wins clearly).
-- [ ] Turn the OCR step into code (`parse/ocr.py`) and a page finder that picks the forecast table page by keywords, so we do not choose page 41 by hand.
+- [x] OCR step is code now: `parse/ocr.py` (Tesseract runner + disk cache) and `parse/finder.py` (keyword score). On HRKET the finder ranks page 41 first and page 7 (the executive summary copy of the table) second; the next page scores 3 vs 8.
 - [ ] Other FTR tables: revenue projection (pages 42 and 43), valuation summary and weights, discount rate. Needs new schemas.
-- [ ] Cross-document check in code: FTR 2026 forecast must equal the annual forecast column of the realization report.
+- [x] Cross-document check in code (`validate/cross_checks.py`): on HRKET, Net Satışlar, FVÖK, FAVÖK and FAVÖK Marjı for 2026 are equal in both documents (`scripts/run_ftr_cross.py`). Not compared: items only one document has (Brüt Kar, FVÖK Marjı).
+- [ ] Idea: page 7 repeats part of the same table as text-like OCR; reading both pages and comparing them would be a second independent check of the FTR numbers.

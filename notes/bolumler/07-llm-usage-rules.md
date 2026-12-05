@@ -25,3 +25,8 @@ Log every call (model, prompt version, tokens, cost, time, document id). Prompts
 - Providers can now receive page images (`images=[png bytes]`); Gemini gets them as image parts before the instructions. Scanned pages go through this path (`extract/ftr.py`, `prompts/ftr_tahmin.v1.md`, the page rendered at 200 dpi by `parse/pdf.py: render_page_png`).
 - OCR plan result (option 3): Tesseract is only good for FINDING pages (keywords such as FAVÖK, Bin EUR, a row of years), not for reading numbers. The vision model reads the numbers.
 - Retry: `RetryingProvider` retries 503, 429 and timeouts (2 s, 4 s). Other errors are not retried.
+
+### Page finder and cross-document check (2026-12-05)
+- OCR text is only used to rank pages. Score = a row of at least 8 years (+2) plus keywords such as "Serbest Nakit", "Net İşletme", "FAVÖK", a unit line (+1 or +2 each). HRKET: page 41 and page 7 score 8, everything else 3 or less.
+- The realization report repeats the annual FTR forecast in its first column, so the same number exists in two independent documents. It is read from the quote of the row (the quote must contain every column, see prompt v2), so no new schema field was needed.
+- If the two numbers differ the check reports it; it does not decide which document is right. Different units are reported too, never converted.

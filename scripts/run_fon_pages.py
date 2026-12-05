@@ -7,6 +7,7 @@ Pages: the plan page (with the income sentences) and the usage table page.
 
 import argparse
 from pathlib import Path
+from typing import Any
 
 from arzname.config import get_settings
 from arzname.extract.fon import extract_plan_page, extract_usage_page
@@ -33,7 +34,7 @@ def main() -> None:
 
     parsed = ParsedDocument.model_validate_json(args.parsed_json.read_text(encoding="utf-8"))
     belge_id = Path(parsed.source_file).stem  # the KAP attachment id
-    common = {
+    common: dict[str, Any] = {
         "provider": provider,
         "model": model,
         "belge_id": belge_id,
