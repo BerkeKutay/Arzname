@@ -41,7 +41,7 @@ Geliştirici: Berke (Bilgisayar Mühendisliği, veri bilimi / ML hedefli). Kod M
 
 Notlar:
 - Bu belgelerde tablolar bozuk metin olarak gelebilir (birleşmiş hücreler, "%1 64,19" gibi bölünmüş sayılar, Türkçe sayı formatı `1.093,8`). Sayı ayrıştırma için ayrı, test edilmiş bir yardımcı fonksiyon yaz (`parse_tr_number`).
-- Tutarlar TL, bazen "milyon TL" birimiyle; birimi her zaman ayrı alan olarak sakla, normalize ederek TL'ye çevir.
+- Tutarlar TL, bazen "milyon TL" veya "Bin EUR" gibi birimlerle gelir; ölçek (`olcek`) ve birim (`birim`) ayrı alanlardır, sadece ölçek normalize edilir, para birimi çevrilmez.
 - Bilinen (resmî olmayan, doğrulanması gereken) KAP URL kalıpları:
   - Bildirim sayfası: `https://www.kap.org.tr/tr/Bildirim/{bildirim_id}`
   - Bildirim PDF'i: `https://www.kap.org.tr/tr/api/BildirimPdf/{bildirim_id}`
@@ -91,11 +91,11 @@ Doğrulayıcıdan geçemeyen çıkarım en fazla 2 kez yeniden denenir, sonra `e
 ### Klasör yapısı
 
 ```
-halka-arz/
+Arzname/
   CLAUDE.md
   pyproject.toml
   .env.example
-  src/halka_arz/
+  src/arzname/
     config.py          # ayarlar (.env okuma, model seçimi)
     sources/           # KAP adaptörü (arayüz + site implementasyonu)
     parse/             # PDF → sayfa sayfa metin, tablolar
@@ -129,14 +129,18 @@ Her çıkarılan değer şu kaynak bilgisini taşır:
 ```python
 class Kaynak(BaseModel):
     belge_id: str          # KAP bildirim/dosya id
-    sayfa: int
-    alinti: str            # değerin geçtiği kısa metin (≤ 200 karakter)
+    sayfa: int             # PDF sayfa indeksi, 1'den başlar (belgede basılı sayfa no değil)
+    alinti: str            # değerin geçtiği kısa metin (1-200 karakter)
 
 class Deger(BaseModel):
-    deger: Decimal
-    birim: Literal["TL", "bin TL", "milyon TL", "%", "adet", "lot"]
-    kaynak: Kaynak
+    deger: Decimal         # belgede yazdığı gibi, ölçek uygulanmadan
+    olcek: Literal["bir", "bin", "milyon", "milyar"] = "bir"
+    birim: Literal["TL", "EUR", "USD", "%", "adet", "lot"]
+    kosul: str | None = None   # belgeden kopyalanan koşul, örn. "TMS 29 etkisi hariç"
+    kaynak: Kaynak             # zorunlu: kaynaksız değer oluşturulamaz
 ```
+
+Yalnızca ölçek Python'da normalize edilir (`base_value()`); para birimleri asla çevrilmez (kur ve tarih gerekir). `%` birimi ölçek taşıyamaz.
 
 Ana varlıklar (ilk sürüm, geliştikçe güncellenecek):
 
@@ -219,16 +223,16 @@ Süreler haftada 10–15 saat varsayımıyla.
 
 ## 12. Mevcut durum
 
-**Faz:** 0 — Hazırlık
+**Faz:** 0 — Hazırlık (Hafta 1 tamamlandı, sıradaki: Hafta 2)
 
 **Hafta 1 görevleri**
-- [ ] Repo iskeleti: `uv init`, klasör yapısı (§5), `ruff`, `pytest`, `.env.example`, `.gitignore` (`data/`, `.env`, `mlruns/`)
-- [ ] `config.py`: `.env`'den API anahtarları ve model seçimi
-- [ ] `utils/numbers.py`: `parse_tr_number` + testler (`1.093,8`, `%1 64,19`, `(1.889.100.268)` negatif, `milyon TL`)
-- [ ] `sources/kap.py`: tek bir bildirim id'si ve dosya id'si verildiğinde PDF'i indirip `data/raw/` altına önbellekli kaydeden fonksiyon (istekler arası bekleme ile)
-- [ ] Bir örnek halka arz seç; izahname, FTR, varsayım gerçekleşme raporu ve fon kullanım raporunu indir
-- [ ] `parse/pdf.py`: PDF → sayfa numaralı metin; tabloları ayrıca çıkar; çıktıyı JSON olarak kaydet
-- [ ] `schemas/`: §6'daki ilk Pydantic modelleri
+- [x] Repo iskeleti: `uv init`, klasör yapısı (§5), `ruff`, `pytest`, `.env.example`, `.gitignore` (`data/`, `.env`, `mlruns/`)
+- [x] `config.py`: `.env`'den API anahtarları ve model seçimi
+- [x] `utils/numbers.py`: `parse_tr_number` + testler (`1.093,8`, `%1 64,19`, `(1.889.100.268)` negatif, `milyon TL`)
+- [x] `sources/kap.py`: tek bir bildirim id'si ve dosya id'si verildiğinde PDF'i indirip `data/raw/` altına önbellekli kaydeden fonksiyon (istekler arası bekleme ile)
+- [x] Bir örnek halka arz seç; izahname, FTR, varsayım gerçekleşme raporu ve fon kullanım raporunu indir
+- [x] `parse/pdf.py`: PDF → sayfa numaralı metin; çıktıyı JSON olarak kaydet (tabloları ayrıca çıkarma ve taranmış sayfalar için OCR Hafta 2'ye kaldı)
+- [x] `schemas/`: §6'daki ilk Pydantic modelleri
 
 **Hafta 2 görevleri**
 - [ ] `llm/`: sağlayıcı soyutlaması + `llm_calls` maliyet kaydı
@@ -241,4 +245,5 @@ Süreler haftada 10–15 saat varsayımıyla.
 **Açık sorular**
 - KAP REST API'ye bireysel erişim mümkün mü, ücreti? (kapdestek@mkk.com.tr'ye soruldu mu?)
 - KAP sitesinin kullanım koşulları otomatik indirmeye ne diyor?
-- Hangi halka arz ilk örnek olacak? (Öneri: 2024'te halka arz olmuş, en az bir varsayım gerçekleşme raporu ve fon kullanım raporu yayımlanmış bir şirket)
+- ~~Hangi halka arz ilk örnek olacak?~~ Karar: HRKET (Hareket Proje Taşımacılığı ve Yük Mühendisliği A.Ş.), FTR'yi TSKB hazırladı. Dört belgesi indirildi.
+- Taranmış PDF'ler (HRKET izahname bölüm 1 ve FTR) için OCR gerekiyor: Tesseract ile sayfa bul, vision LLM ile oku (Hafta 2).
