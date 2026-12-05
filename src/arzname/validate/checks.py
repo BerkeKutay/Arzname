@@ -28,8 +28,9 @@ class Problem:
 
 
 def _normalize(text: str) -> str:
-    """Make all whitespace (spaces, tabs, line breaks) a single space."""
-    return " ".join(text.split())
+    """Make all whitespace a single space; a line break after "1.000-" (digit, hyphen, then
+    "TL") is joined, because the quote and the page may break the line in different places."""
+    return re.sub(r"(?<=\d)- ", "-", " ".join(text.split()))
 
 
 def quote_on_page(kaynak: Kaynak, page_text: str) -> list[Problem]:

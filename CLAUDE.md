@@ -235,12 +235,12 @@ Süreler haftada 10–15 saat varsayımıyla.
 - [x] `schemas/`: §6'daki ilk Pydantic modelleri
 
 **Hafta 2 görevleri**
-- [ ] `llm/`: sağlayıcı soyutlaması + `llm_calls` maliyet kaydı
-- [ ] `extract/ftr.py`: FTR'den yıllık tahmin tablosunu çıkar (ilgili sayfaları bul → LLM → şema)
-- [ ] `extract/gerceklesme.py`: varsayım gerçekleşme raporundan tahmin/gerçekleşen tablosunu çıkar
-- [ ] `validate/`: kaynak ve sayı kontrolleri
-- [ ] Haiku 5.5 vs Sonnet 5.5 aynı belgede: doğruluk, süre, maliyet tablosu
-- [ ] Elle kontrol: çıkarılan her rakamı belgeyle karşılaştır, hataları `notes/hatalar.md`'ye yaz
+- [x] `llm/`: sağlayıcı soyutlaması + `llm_calls` maliyet kaydı
+- [x] `extract/ftr.py`: FTR'den yıllık tahmin tablosunu çıkar (ilgili sayfaları bul → LLM → şema)
+- [x] `extract/gerceklesme.py`: varsayım gerçekleşme raporundan tahmin/gerçekleşen tablosunu çıkar
+- [x] `validate/`: kaynak ve sayı kontrolleri
+- [ ] Haiku 5.5 vs Sonnet 5.5 aynı belgede: doğruluk, süre, maliyet tablosu (ertelendi: şimdilik ücretsiz Gemini; Gemini modelleri arası karşılaştırma `notes/hatalar.md`'de)
+- [ ] Elle kontrol: çıkarılan her rakamı belgeyle karşılaştır, hataları `notes/hatalar.md`'ye yaz (kısmen: gerçekleşme, fon ve FTR s. 41 kontrol edildi; izahname yok)
 
 **Açık sorular**
 - KAP REST API'ye bireysel erişim mümkün mü, ücreti? (kapdestek@mkk.com.tr'ye soruldu mu?)

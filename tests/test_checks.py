@@ -146,3 +146,15 @@ def test_a_real_minus_sign_still_counts() -> None:
     quote = "Satışların Maliyeti -70.254 -17.564"
     assert number_in_quote(eur("70254", quote)) != []  # the sign matters
     assert number_in_quote(eur("-70254", quote)) == []
+
+
+def test_a_line_break_after_a_hyphen_that_follows_a_digit_does_not_hide_the_quote() -> None:
+    page = "Şirket net 1.301.664.000,00-\nTL kaynak elde etmiştir."
+    kaynak = Kaynak(belge_id="d", sayfa=1, alinti="net 1.301.664.000,00-TL kaynak elde")
+    assert quote_on_page(kaynak, page) == []
+
+
+def test_other_changed_characters_are_still_found() -> None:
+    page = "Şirket net 1.301.664.000,00-\nTL kaynak elde etmiştir."
+    kaynak = Kaynak(belge_id="d", sayfa=1, alinti="net 1.301.664.001,00-TL")
+    assert [p.code for p in quote_on_page(kaynak, page)] == ["quote_not_on_page"]

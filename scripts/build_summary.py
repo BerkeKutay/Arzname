@@ -9,12 +9,14 @@ Usage: uv run python scripts/build_summary.py "Company A.Ş." out.md \
 
 import argparse
 from pathlib import Path
+from typing import Any
 
 from arzname.analysis.summary import IpoData, build_summary
 from arzname.config import get_settings
 from arzname.extract.fon import extract_plan_page, extract_usage_page
 from arzname.extract.ftr import extract_ftr_page
 from arzname.extract.gerceklesme import extract_page
+from arzname.extract.retry import run_with_retries
 from arzname.llm.client import RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
 from arzname.parse.finder import find_ftr_table_pages
@@ -44,35 +46,56 @@ def main() -> None:
     settings = get_settings()
     provider = RetryingProvider(create_gemini_provider(settings))
     model = settings.llm_model_extract
-    common = {"provider": provider, "model": model, "log_path": LOG_PATH, "prices": {}}
+    common: dict[str, Any] = {
+        "provider": provider,
+        "model": model,
+        "log_path": LOG_PATH,
+        "prices": {},
+    }
 
     ftr_page = find_ftr_table_pages(read_cached_pages(args.ocr_dir))[0].page
-    ftr = extract_ftr_page(
-        image_png=render_page_png(args.ftr, ftr_page),
-        belge_id=args.ftr.stem,
-        sayfa=ftr_page,
-        **common,
+    image = render_page_png(args.ftr, ftr_page)
+    ftr_run = run_with_retries(
+        lambda: extract_ftr_page(image_png=image, belge_id=args.ftr.stem, sayfa=ftr_page, **common),
+        lambda r: r.problems,
     )
+    ftr = ftr_run.result
 
     real_doc, real_page = load(Path(args.realization[0])), int(args.realization[1])
     real_id = Path(real_doc.source_file).stem
-    real = extract_page(
-        page_text=real_doc.pages[real_page - 1].text, belge_id=real_id, sayfa=real_page, **common
+    real_text = real_doc.pages[real_page - 1].text
+    real_run = run_with_retries(
+        lambda: extract_page(page_text=real_text, belge_id=real_id, sayfa=real_page, **common),
+        lambda r: r.problems,
     )
+    real = real_run.result
 
     fund_doc = load(Path(args.fund[0]))
     plan_page, usage_page = int(args.fund[1]), int(args.fund[2])
     fund_id = Path(fund_doc.source_file).stem
-    plan = extract_plan_page(
-        page_text=fund_doc.pages[plan_page - 1].text, belge_id=fund_id, sayfa=plan_page, **common
+    plan_text = fund_doc.pages[plan_page - 1].text
+    plan_run = run_with_retries(
+        lambda: extract_plan_page(page_text=plan_text, belge_id=fund_id, sayfa=plan_page, **common),
+        lambda r: r.problems,
     )
-    usage = extract_usage_page(
-        page_text=fund_doc.pages[usage_page - 1].text,
-        belge_id=fund_id,
-        sayfa=usage_page,
-        income=plan.income,
-        **common,
+    plan = plan_run.result
+    usage_text = fund_doc.pages[usage_page - 1].text
+    usage_run = run_with_retries(
+        lambda: extract_usage_page(
+            page_text=usage_text,
+            belge_id=fund_id,
+            sayfa=usage_page,
+            income=plan.income if plan else None,
+            **common,
+        ),
+        lambda r: r.problems,
     )
+    usage = usage_run.result
+    runs = {"FTR": ftr_run, "realization": real_run, "fund plan": plan_run, "fund usage": usage_run}
+    for name, run in runs.items():
+        print(f"{name}: {run.attempts} attempt(s), status {run.status.value}")
+    if ftr is None or real is None or plan is None or usage is None:
+        raise SystemExit("An extraction gave no usable answer; see the statuses above.")
 
     cross = ftr_vs_realization(ftr.forecasts, real.rows)
     data = IpoData(

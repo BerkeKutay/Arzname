@@ -56,3 +56,7 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 - [ ] Summary notes (`Problem.message`) are still English; translate them for readers.
 - [ ] Quote check failed once in the summary run (`quote_not_on_page` for the net funds sentence, page 3): the LLM quote differs a little between runs (line-broken "-TL"). Idea: try to repair the quote (find the nearest page text) or retry, up to 2 times, as CLAUDE.md section 5 says.
 - [ ] Next (old item, kept):  Open: plan shares are read as a share of NET funds (our assumption; the report text says "fonun").
+
+## Retry and status (2026-12-05)
+- [x] `status.py` (Durum + allowed moves), `extract/retry.py` (max 2 retries, keeps the best attempt, stops early when a retry returns the same problems). Quote check now ignores a line break after a digit-hyphen ("00-\nTL"). HRKET summary run: realization, fund plan, fund usage verified on the first attempt; FTR ends in `elle_bakilacak` after 2 attempts because the document itself has two growth inconsistencies (this is the intended outcome, a human looks).
+- [ ] Next: store the status per document (needs SQLAlchemy: ask Berke), translate problem messages to Turkish, second IPO.
