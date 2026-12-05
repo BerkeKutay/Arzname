@@ -66,7 +66,15 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 - [x] Fund report: `kalan`, `brut`, `gerceklesen_masraf` are now optional; prompts fon_plan.v2 and fon_kullanim.v2 (Berke approved). Ekinciler Nov: 4 purposes, 0 problems.
 - [x] Cross-check: explicit `yillik_tahmin` field (realization prompt v4); the quote parsing stays only as a fallback for old extractions.
 - [x] EKDMR FTR found (Berke gave the id: notification 1603869, attachment 4028328c9d7b22d2019e0b0fece55587, scanned, 72 pages, A1 Capital, 09.05.2026; the prospectus notification is 1603859). Finder picks page 59 alone; vision read 334 values, 0 problems; 3 items equal across FTR and realization.
-- [ ] FTR rows that are not money are labelled with the table unit (e.g. "Ort. Ödeme Süresi (Gün)" shows "bin USD", ratios without a % sign). The summary table hides this, but it is wrong data. Needs a unit rule per row (days, ratio).
+- [x] FTR row units: "(Gün)" rows get unit `gün` (new Birim), "(%)" and "Marj" rows get `%` even without a sign. Still open: coefficients ("İndirgeme Katsayısı/Faktörü", "İndirgeme Dönemi") carry the table currency.
 - [ ] `ftr_vs_realization` keys by (label, year): repeated labels in an FTR could collide (first/last wins). Fixed for growth check and summary table only.
 - [ ] Rebuild data/summaries/ekdmr.md after the summary-table fix (needs 4 free-tier LLM calls).
 - [ ] Find the A1 Capital FTR notification id for EKDMR (search did not show it; KAP company page is JavaScript).
+
+## Third IPO (İsvea Seramik / Halk Yatırım) — 2026-12-05
+- Found by neighbour-id search around the prospectus notification (FTR notification 1620821, attachment 4028328c9ec11d3d019efffe1d17505f, scanned, 71 pages; realization 1656160; fund 1657070).
+- [x] FTR: finder picks page 51; vision read 84 values, 0 problems (two cells checked by arithmetic: Kira Gelirleri 2028, FAVÖK 2029). New: "2026/09*" partial-year column is skipped; footnote marks after years ("2027T") ignored.
+- [x] Realization (page 4, prose-plus-table, columns Tam Yıl / 6 Aylık / Gerçekleşme): 5 rows, 0 problems after: unit line "(TL)", "-2,8 puan" cell is not a ratio (prompt v5).
+- [ ] Cross-check compared 0 items: the FTR has only the 9-month remainder of 2026. A full-year comparison would need Q1 actuals (not in these documents). Idea: compare against the realization's "Tam Yıl" column only when the FTR has a full year.
+- [ ] Fund usage table: plan ranges in AMOUNTS (min–max) and usage share ranges in one table; `FonKullanimDurumu.toplam` is a single amount. Plan page + income work (0 problems). Needs a schema decision (ask Berke).
+- [ ] Rebuild the EKDMR and ISVEA summaries once the fund shape is decided.

@@ -195,3 +195,34 @@ def test_growth_check_uses_the_growth_row_under_sales_not_a_later_one() -> None:
         ("Yıllık Büyüme", ["%0,0", "%100,0", "%100,0"]),
     )
     assert ftr_page_problems(build_forecasts(t, DOC, PAGE)) == []
+
+
+def test_rows_counted_in_days_get_the_day_unit_not_the_table_currency() -> None:
+    t = table(("Ort. Ödeme Süresi (Gün)*", ["35", "40"]), years=["2025", "2026"])
+    forecasts = build_forecasts(t, DOC, PAGE)
+    assert {(f.deger.birim, f.deger.olcek) for f in forecasts} == {("gün", "bir")}
+
+
+def test_partial_year_column_is_not_stored_as_a_full_year() -> None:
+    # "2026/09*" is the remaining nine months of 2026, not the year: skip that column.
+    t = table(("Net Satışlar", ["70", "100", "120"]), years=["2026/09T*", "2027", "2028"])
+    forecasts = build_forecasts(t, DOC, PAGE)
+    assert sorted(f.yil for f in forecasts) == [2027, 2028]
+
+
+def test_year_header_with_footnote_marks_is_read() -> None:
+    forecasts = build_forecasts(table(("Vergi", ["5", "6"]), years=["2027T", "2028*"]), DOC, PAGE)
+    assert sorted(f.yil for f in forecasts) == [2027, 2028]
+
+
+def test_rows_labelled_as_percent_or_margin_are_percentages_even_without_a_sign() -> None:
+    t = table(
+        ("FAVÖK Marjı (%)", ["27,5", "28,0"]),
+        ("Brüt Kar Marjı", ["31,9", "32,8"]),
+        ("Net Satışlar", ["100", "110"]),
+        years=["2026", "2027"],
+    )
+    forecasts = build_forecasts(t, DOC, PAGE)
+    assert find(forecasts, "FAVÖK Marjı (%)", 2026).deger.birim == "%"
+    assert find(forecasts, "Brüt Kar Marjı", 2027).deger.birim == "%"
+    assert find(forecasts, "Net Satışlar", 2026).deger.birim == "EUR"

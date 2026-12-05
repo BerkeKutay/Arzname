@@ -5,6 +5,7 @@ a vision model reads the image and only copies what it sees (schemas/cikti.py). 
 then builds the values and checks them (validate/ftr_checks.py).
 """
 
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -20,16 +21,36 @@ from arzname.utils.numbers import parse_tr_number
 from arzname.validate.checks import Problem
 from arzname.validate.ftr_checks import ftr_page_problems
 
+_YEAR = re.compile(r"(\d{4})\D{0,3}")  # P = projection; footnote marks are read as letters
 
-def _year(text: str) -> int:
-    """ "2026" and "2026P" (P = projection, as A1 Capital writes it) both give 2026."""
-    return int(text.strip().rstrip("Pp"))
+
+def _year(text: str) -> int | None:
+    """ "2026" and "2026P" (P = projection) give 2026. "2026/09*" is only part of a year
+    (the remaining nine months): None, the column is skipped. Anything else is an error."""
+    cleaned = text.strip()
+    match = _YEAR.fullmatch(cleaned)
+    if match:
+        return int(match.group(1))
+    if re.fullmatch(r"\d{4}\s*/\s*\d{1,2}\D{0,3}", cleaned):
+        return None
+    raise ValueError(f"Not a year column: {text!r}")
+
+
+def _is_percent_row(label: str) -> bool:
+    """Rows labelled "(%)" or "... Marjı" are percentages even when the cells print no sign."""
+    text = label.replace("İ", "i").replace("I", "ı").lower()
+    return "(%)" in text or "marj" in text
+
+
+def _is_days_row(label: str) -> bool:
+    """Rows such as "Ort. Ödeme Süresi (Gün)" count days, not money."""
+    return "(gün" in label.replace("G", "g").replace("İ", "i").lower()
 
 
 def build_forecasts(table: FtrTablosuCikti, belge_id: str, sayfa: int) -> list[FtrTahmini]:
     """One forecast for every row and year. Empty cells are skipped."""
     scale, unit = split_scale_and_unit(table.birim_metni.strip("() "))
-    years = [_year(text) for text in table.yillar]  # ValueError if not a year
+    years = [_year(text) for text in table.yillar]  # None = partial year, skipped
 
     forecasts = []
     for row in table.satirlar:
@@ -39,11 +60,13 @@ def build_forecasts(table: FtrTablosuCikti, belge_id: str, sayfa: int) -> list[F
             )
         kaynak = Kaynak(belge_id=belge_id, sayfa=sayfa, alinti=row.alinti)
         for year, cell in zip(years, row.degerler, strict=True):
-            if not cell.strip():
+            if year is None or not cell.strip():
                 continue
             number = parse_tr_number(cell)
-            if "%" in cell:
+            if "%" in cell or _is_percent_row(row.kalem):
                 value = Deger(deger=number, birim="%", kaynak=kaynak)
+            elif _is_days_row(row.kalem):
+                value = Deger(deger=number, birim="gün", kaynak=kaynak)
             else:
                 value = Deger(deger=number, olcek=scale, birim=unit, kaynak=kaynak)
             forecasts.append(FtrTahmini(kalem=row.kalem, yil=year, deger=value))

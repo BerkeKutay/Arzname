@@ -136,3 +136,9 @@ def test_rows_with_the_same_label_stay_separate_rows() -> None:
     growth_rows = [line for line in text.splitlines() if line.startswith("| Yıllık Büyüme")]
     assert len(growth_rows) == 2
     assert "%10" in growth_rows[0] and "%80" in growth_rows[1]
+
+
+def test_day_rows_show_no_currency() -> None:
+    ftr = [FtrTahmini(kalem="Ort. Ödeme Süresi (Gün)", yil=2026, deger=d("40", "gün", "bir"))]
+    text = build_summary(data(ftr=ftr))
+    assert "| Ort. Ödeme Süresi (Gün) | 40 |" in text

@@ -53,7 +53,7 @@ def _cell(value: Deger) -> str:
 
 def _label(item: FtrTahmini) -> str:
     value = item.deger
-    if value.birim == "%":
+    if value.birim in ("%", "gün"):
         return item.kalem
     scale = "" if value.olcek == "bir" else value.olcek.capitalize() + " "
     return f"{item.kalem} ({scale}{value.birim})"

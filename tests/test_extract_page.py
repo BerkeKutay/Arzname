@@ -85,7 +85,7 @@ def test_the_page_text_is_sent_inside_the_prompt(tmp_path: Path) -> None:
 def test_the_call_is_logged_with_prompt_version_and_document(tmp_path: Path) -> None:
     run(FakeProvider(table_dict()), tmp_path)
     [record] = read_calls(tmp_path / "log.jsonl")
-    assert record.prompt_file == "gerceklesme.v4.md"
+    assert record.prompt_file == "gerceklesme.v5.md"
     assert record.document_id == DOC
 
 

@@ -26,7 +26,7 @@ _UNIT_WORDS = {"abd doları": "USD", "amerikan doları": "USD"}
 
 def split_scale_and_unit(text: str) -> tuple[Olcek, Birim]:
     """Split a table unit line like "Bin EUR" into ("bin", "EUR"). "TL" gives ("bir", "TL")."""
-    tokens = text.split()
+    tokens = text.strip("() ").split()  # some reports print the unit as "(TL)"
     if not tokens:
         raise ValueError("Empty unit text")
 
@@ -59,7 +59,8 @@ def _make_value(cell: str, table: TabloCikti, kaynak: Kaynak) -> Deger:
 def _make_row(row: SatirCikti, table: TabloCikti, belge_id: str, sayfa: int) -> Gerceklesme:
     kaynak = Kaynak(belge_id=belge_id, sayfa=sayfa, alinti=row.alinti)
     stated_ratio = None
-    if row.oran is not None and row.oran.strip():
+    # A cell like "-2,8 puan" is a difference in points, not a realization ratio.
+    if row.oran is not None and row.oran.strip() and "puan" not in row.oran.lower():
         stated_ratio = _make_value(row.oran, table, kaynak)
     yearly = None
     if row.yillik_tahmin is not None and row.yillik_tahmin.strip():
@@ -97,7 +98,7 @@ def extract_page(
     sayfa: int,
     log_path: Path,
     prices: Mapping[str, ModelPrice],
-    prompt_version: int = 4,
+    prompt_version: int = 5,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> PageExtraction:

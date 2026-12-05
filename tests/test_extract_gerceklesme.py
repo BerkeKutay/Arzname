@@ -175,3 +175,14 @@ def test_yearly_forecast_cell_becomes_a_value_with_the_same_unit_and_source() ->
     assert result.yillik_tahmin.deger == Decimal("125438")
     assert (result.yillik_tahmin.olcek, result.yillik_tahmin.birim) == ("bin", "EUR")
     assert result.yillik_tahmin.kaynak.alinti == NET_SALES.alinti
+
+
+def test_unit_line_in_brackets_is_read() -> None:
+    assert split_scale_and_unit("(TL)") == ("bir", "TL")
+    assert split_scale_and_unit("(Bin EUR)") == ("bin", "EUR")
+
+
+def test_a_difference_in_points_is_not_a_stated_ratio() -> None:
+    row = MARGIN.model_copy(update={"oran": "-2,8 puan"})
+    [result] = build_rows(make_table(row), belge_id=DOC, sayfa=6)
+    assert result.belge_orani is None

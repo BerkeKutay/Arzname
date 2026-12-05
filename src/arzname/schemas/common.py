@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 Olcek = Literal["bir", "bin", "milyon", "milyar"]
-Birim = Literal["TL", "EUR", "USD", "%", "adet", "lot"]
+Birim = Literal["TL", "EUR", "USD", "%", "adet", "lot", "gün"]
 
 # Only the scale is normalized here. Currencies are never converted (it needs a rate and a date).
 _SCALE_FACTOR: dict[str, Decimal] = {
