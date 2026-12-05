@@ -150,3 +150,14 @@ def test_temporary_problems_are_marked_as_transient(error: Exception) -> None:
 def test_other_client_errors_are_not_transient(error: errors.APIError) -> None:
     with pytest.raises(errors.ClientError):
         provider_raising(error).complete("p", Answer, "m")
+
+
+def test_images_are_sent_as_png_parts_before_the_prompt() -> None:
+    provider, models = make_provider('{"total": 1}')
+    provider.complete("read this", Answer, "m", images=[b"\x89PNG-1", b"\x89PNG-2"])
+    contents = models.requests[0]["contents"]
+    assert len(contents) == 3
+    assert contents[0].inline_data.data == b"\x89PNG-1"
+    assert contents[0].inline_data.mime_type == "image/png"
+    assert contents[1].inline_data.data == b"\x89PNG-2"
+    assert contents[2] == "read this"

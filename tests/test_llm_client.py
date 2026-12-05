@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -28,11 +29,13 @@ class FakeProvider:
     def __init__(self, fail: bool = False) -> None:
         self.fail = fail
         self.calls: list[tuple[str, type[BaseModel], str]] = []
+        self.images: list[tuple[bytes, ...]] = []
 
     def complete[T: BaseModel](
-        self, prompt: str, schema: type[T], model: str
+        self, prompt: str, schema: type[T], model: str, images: Sequence[bytes] = ()
     ) -> ProviderResponse[T]:
         self.calls.append((prompt, schema, model))
+        self.images.append(tuple(images))
         if self.fail:
             raise RuntimeError("provider is down")
         return ProviderResponse(
@@ -105,3 +108,15 @@ def test_provider_error_is_raised_and_nothing_is_logged(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError):
         run(FakeProvider(fail=True), log)
     assert read_calls(log) == []
+
+
+def test_images_are_passed_to_the_provider(tmp_path: Path) -> None:
+    provider = FakeProvider()
+    run(provider, tmp_path / "log.jsonl", images=[b"page-1", b"page-2"])
+    assert provider.images == [(b"page-1", b"page-2")]
+
+
+def test_no_images_by_default(tmp_path: Path) -> None:
+    provider = FakeProvider()
+    run(provider, tmp_path / "log.jsonl")
+    assert provider.images == [()]

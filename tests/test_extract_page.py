@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -44,7 +45,7 @@ class FakeProvider:
         self.prompts: list[str] = []
 
     def complete[T: BaseModel](
-        self, prompt: str, schema: type[T], model: str
+        self, prompt: str, schema: type[T], model: str, images: Sequence[bytes] = ()
     ) -> ProviderResponse[T]:
         self.prompts.append(prompt)
         return ProviderResponse(

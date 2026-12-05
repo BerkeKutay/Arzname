@@ -6,7 +6,7 @@ anything that follows the LlmProvider interface.
 """
 
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -33,9 +33,9 @@ class LlmProvider(Protocol):
     name: str  # goes into the cost log, e.g. "gemini"
 
     def complete[T: BaseModel](
-        self, prompt: str, schema: type[T], model: str
+        self, prompt: str, schema: type[T], model: str, images: Sequence[bytes] = ()
     ) -> ProviderResponse[T]:
-        """Send the prompt and return an answer that fits `schema`."""
+        """Send the prompt (and optional PNG page images); return an answer fitting `schema`."""
         ...
 
 
@@ -62,11 +62,11 @@ class RetryingProvider:
         self.name = inner.name
 
     def complete[T: BaseModel](
-        self, prompt: str, schema: type[T], model: str
+        self, prompt: str, schema: type[T], model: str, images: Sequence[bytes] = ()
     ) -> ProviderResponse[T]:
         for attempt in range(1, self._max_attempts + 1):
             try:
-                return self._inner.complete(prompt, schema, model)
+                return self._inner.complete(prompt, schema, model, images)
             except TransientProviderError:
                 if attempt == self._max_attempts:
                     raise
@@ -84,6 +84,7 @@ def complete_structured[T: BaseModel](
     log_path: Path,
     prices: Mapping[str, ModelPrice],
     document_id: str | None = None,
+    images: Sequence[bytes] = (),
     clock: Callable[[], float] = time.monotonic,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> T:
@@ -94,7 +95,7 @@ def complete_structured[T: BaseModel](
     text = render(prompt.text, values)  # raises before any request if a value is missing
 
     started = clock()
-    response = provider.complete(text, schema, model)
+    response = provider.complete(text, schema, model, images)
     duration = clock() - started
 
     append_call(

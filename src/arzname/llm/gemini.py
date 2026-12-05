@@ -5,6 +5,7 @@ The free tier may use submitted content to improve Google's products, so we send
 public KAP document text here, never secrets or personal data.
 """
 
+from collections.abc import Sequence
 from typing import Any
 
 import httpx
@@ -28,12 +29,17 @@ class GeminiProvider:
         self._client = client
 
     def complete[T: BaseModel](
-        self, prompt: str, schema: type[T], model: str
+        self, prompt: str, schema: type[T], model: str, images: Sequence[bytes] = ()
     ) -> ProviderResponse[T]:
+        # With images the request is: each page image first, then the instructions.
+        contents: Any = prompt
+        if images:
+            contents = [types.Part.from_bytes(data=i, mime_type="image/png") for i in images]
+            contents.append(prompt)
         try:
             response = self._client.models.generate_content(
                 model=model,
-                contents=prompt,
+                contents=contents,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     response_schema=schema,

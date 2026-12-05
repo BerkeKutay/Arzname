@@ -18,11 +18,13 @@ class FlakyProvider:
     def __init__(self, errors: Sequence[Exception]) -> None:
         self.errors = list(errors)
         self.calls = 0
+        self.images: list[tuple[bytes, ...]] = []
 
     def complete[T: BaseModel](
-        self, prompt: str, schema: type[T], model: str
+        self, prompt: str, schema: type[T], model: str, images: Sequence[bytes] = ()
     ) -> ProviderResponse[T]:
         self.calls += 1
+        self.images.append(tuple(images))
         if self.errors:
             raise self.errors.pop(0)
         return ProviderResponse(
@@ -80,3 +82,9 @@ def test_other_errors_are_not_retried() -> None:
 def test_at_least_one_attempt_is_required() -> None:
     with pytest.raises(ValueError):
         make([], attempts=0)
+
+
+def test_images_are_forwarded_on_every_attempt() -> None:
+    provider, inner, _ = make([TransientProviderError("503")])
+    provider.complete("p", Answer, "m", images=[b"img"])
+    assert inner.images == [(b"img",), (b"img",)]
