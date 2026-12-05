@@ -180,6 +180,7 @@ USAGE_PAGE = KullanimSayfasiCikti(birim_metni="TL", satirlar=[ROW_1], toplam_sat
 def test_usage_row_has_amounts_share_and_sources() -> None:
     rows, total = build_usage_rows(USAGE_PAGE, belge_id=DOC, sayfa=4)
     [row] = rows
+    assert row.toplam is not None
     assert row.toplam.deger == Decimal("715915200.00")
     assert row.kalan is not None
     assert row.kalan.deger == Decimal("0")
@@ -188,6 +189,7 @@ def test_usage_row_has_amounts_share_and_sources() -> None:
     assert row.pay.birim == "%"
     assert row.toplam.kaynak.sayfa == 4
     assert total is not None
+    assert total.toplam is not None
     assert total.toplam.deger == Decimal("1301664000.00")
 
 
@@ -206,6 +208,7 @@ def test_usage_without_total_row_and_without_share() -> None:
     [result], total = build_usage_rows(page, belge_id=DOC, sayfa=4)
     assert result.pay is None
     assert total is None
+    assert result.toplam is not None
     assert result.toplam.birim == "TL"  # the brackets around the unit are ignored
 
 
@@ -243,3 +246,28 @@ def test_income_with_only_a_net_amount_is_built() -> None:
     income = build_income(gelir, DOC, 6)
     assert income.brut is None and income.gerceklesen_masraf is None
     assert income.net.deger == Decimal("1716546193.00")
+
+
+def test_usage_row_with_amount_ranges_is_built() -> None:
+    page = KullanimSayfasiCikti(
+        birim_metni="TL",
+        satirlar=[
+            KullanimSatiriCikti(
+                amac="Finansal Borçluluğun Azaltılması",
+                pay="%15-%25",
+                toplam="182.174.850-303.624.750",
+                kullanilan="0",
+                kalan="182.174.850-303.624.750",
+                alinti="Finansal Borçluluğun Azaltılması %15-%25 182.174.850-303.624.750 %0 0",
+            )
+        ],
+        toplam_satiri=None,
+    )
+    [row], _ = build_usage_rows(page, DOC, 3)
+    assert row.toplam is None
+    assert row.toplam_alt is not None and row.toplam_ust is not None
+    assert row.toplam_alt.deger == Decimal("182174850")
+    assert row.toplam_ust.deger == Decimal("303624750")
+    assert row.pay is None  # a share range belongs to the plan, not to the usage row
+    assert row.kalan is None  # a remaining range is not stored as one amount
+    assert row.kullanilan.deger == Decimal("0")

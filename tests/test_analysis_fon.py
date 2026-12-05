@@ -47,7 +47,7 @@ ROWS = [
 def test_shares_are_calculated_from_the_amounts_and_the_net_funds() -> None:
     result = compare_fund(PLANS, ROWS, INCOME)
     assert result.problems == []
-    shares = [round(i.pay, 1) for i in result.items]
+    shares = [round(i.pay, 1) for i in result.items if i.pay is not None]
     assert shares == [Decimal("55.0"), Decimal("22.5"), Decimal("22.5")]
 
 
@@ -65,6 +65,7 @@ def test_share_outside_the_range_is_marked_without_judgement() -> None:
     rows = [usage("Makine, ekipman, tesis ve proje yatırımları", "1000000000", "1000000000")]
     item = compare_fund(PLANS[:1], rows, INCOME).items[0]
     assert item.aralikta is False
+    assert item.pay is not None
     assert round(item.pay) == 77
 
 
@@ -89,3 +90,48 @@ def test_description_is_factual_turkish() -> None:
         "kullanılan 715.915.200 TL, kalan 0 TL."
     )
     assert advice_language_problems(text) == []
+
+
+# --- planned amounts given as a min-max range (İsvea layout) -------------------------
+
+
+def range_usage(name: str, low: str, high: str, used: str) -> FonKullanimDurumu:
+    return FonKullanimDurumu(
+        amac=name, toplam_alt=money(low), toplam_ust=money(high), kullanilan=money(used)
+    )
+
+
+NET = FonGeliri(net=money("1214499000"))
+
+
+def test_range_row_needs_a_single_amount_or_a_full_range() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        FonKullanimDurumu(amac="x", kullanilan=money("0"))
+    with pytest.raises(ValueError):
+        FonKullanimDurumu(amac="x", toplam_alt=money("1"), kullanilan=money("0"))
+    with pytest.raises(ValueError):
+        FonKullanimDurumu(
+            amac="x", toplam=money("5"), toplam_alt=money("1"), toplam_ust=money("9"),
+            kullanilan=money("0"),
+        )  # fmt: skip
+
+
+def test_range_row_is_consistent_with_the_plan_and_has_no_verdict() -> None:
+    plans = [plan("Büyümenin Finansmanı", "15", "25")]
+    rows = [range_usage("Büyümenin Finansmanı", "182174850", "303624750", "0")]
+    result = compare_fund(plans, rows, NET)
+    assert result.problems == []
+    [item] = result.items
+    assert item.pay is None and item.aralikta is None
+    text = describe_fund(item)
+    assert "182.174.850-303.624.750 TL" in text and "kullanılan 0 TL" in text
+    assert "dışında" not in text and "içinde" not in text
+
+
+def test_range_amounts_that_contradict_the_plan_share_are_a_problem() -> None:
+    plans = [plan("Büyümenin Finansmanı", "10", "15")]
+    rows = [range_usage("Büyümenin Finansmanı", "182174850", "303624750", "0")]
+    result = compare_fund(plans, rows, NET)
+    assert [p.code for p in result.problems] == ["planned_range_mismatch"]

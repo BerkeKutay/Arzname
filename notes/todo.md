@@ -76,5 +76,5 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 - [x] FTR: finder picks page 51; vision read 84 values, 0 problems (two cells checked by arithmetic: Kira Gelirleri 2028, FAVÖK 2029). New: "2026/09*" partial-year column is skipped; footnote marks after years ("2027T") ignored.
 - [x] Realization (page 4, prose-plus-table, columns Tam Yıl / 6 Aylık / Gerçekleşme): 5 rows, 0 problems after: unit line "(TL)", "-2,8 puan" cell is not a ratio (prompt v5).
 - [ ] Cross-check compared 0 items: the FTR has only the 9-month remainder of 2026. A full-year comparison would need Q1 actuals (not in these documents). Idea: compare against the realization's "Tam Yıl" column only when the FTR has a full year.
-- [ ] Fund usage table: plan ranges in AMOUNTS (min–max) and usage share ranges in one table; `FonKullanimDurumu.toplam` is a single amount. Plan page + income work (0 problems). Needs a schema decision (ask Berke).
-- [ ] Rebuild the EKDMR and ISVEA summaries once the fund shape is decided.
+- [x] Fund usage table with min–max amount ranges: `FonKullanimDurumu` has `toplam` OR `toplam_alt`/`toplam_ust` (Berke chose option A); prompt fon_kullanim.v3; range rows are checked against the plan share (`planned_range_mismatch`) and get no inside/outside verdict.
+- [x] Summaries rebuilt for HRKET, EKDMR, ISVEA (data/summaries/*.md): EKDMR and ISVEA all four documents `dogrulandi` on the first attempt; HRKET FTR `elle_bakilacak` (its own two growth inconsistencies); HRKET fund plan needed a retry.

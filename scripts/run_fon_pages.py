@@ -73,12 +73,13 @@ def main() -> None:
     for row in usage.rows:
         share = row.pay.deger if row.pay else None
         print(
-            f"  {row.amac} (share {share}%): total {row.toplam.deger}, "
+            f"  {row.amac} (share {share}%): total {row.toplam.deger if row.toplam else None}, "
             f"used {row.kullanilan.deger}, remaining {row.kalan.deger if row.kalan else None}"
         )
     if usage.total:
         print(
-            f"  TOTAL: {usage.total.toplam.deger} / {usage.total.kullanilan.deger} "
+            f"  TOTAL: {usage.total.toplam.deger if usage.total.toplam else None} "
+            f"/ {usage.total.kullanilan.deger} "
             f"/ {usage.total.kalan.deger if usage.total.kalan else None}"
         )
     print(f"  problems: {len(usage.problems)}")

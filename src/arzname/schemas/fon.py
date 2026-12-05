@@ -45,13 +45,28 @@ class FonKullanimDurumu(BaseModel):
 
     amac: str = Field(min_length=1)
     pay: Deger | None = None  # share written in the row label, e.g. %55
-    toplam: Deger
+    # The planned amount is either one amount (`toplam`) or a min-max range
+    # (`toplam_alt` and `toplam_ust`), depending on how the report prints it.
+    toplam: Deger | None = None
+    toplam_alt: Deger | None = None
+    toplam_ust: Deger | None = None
     kullanilan: Deger
     kalan: Deger | None = None  # some reports have no "remaining" column
 
     @model_validator(mode="after")
     def _check_units(self) -> "FonKullanimDurumu":
-        amounts = [v for v in (self.toplam, self.kullanilan, self.kalan) if v is not None]
+        if self.toplam is None:
+            if self.toplam_alt is None or self.toplam_ust is None:
+                raise ValueError("A planned amount (one amount or a full range) is required")
+            if self.toplam_alt.base_value() > self.toplam_ust.base_value():
+                raise ValueError("Lower end of the planned amount is above the upper end")
+        elif self.toplam_alt is not None or self.toplam_ust is not None:
+            raise ValueError("Give either one planned amount or a range, not both")
+        amounts = [
+            v
+            for v in (self.toplam, self.toplam_alt, self.toplam_ust, self.kullanilan, self.kalan)
+            if v is not None
+        ]
         if len({(v.birim, v.olcek) for v in amounts}) != 1:
             raise ValueError("Total, used and remaining must have the same unit and scale")
         if self.pay is not None and self.pay.birim != "%":

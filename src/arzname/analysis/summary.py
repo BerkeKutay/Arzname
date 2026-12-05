@@ -108,7 +108,7 @@ def _fund_section(data: IpoData) -> tuple[list[str], list[Problem]]:
     result = compare_fund(data.planlar, data.kullanim, income)
     by_name = {r.amac: r for r in data.kullanim}
     for item in result.items:
-        source = _source(by_name[item.amac].toplam.kaynak, names)
+        source = _source(by_name[item.amac].kullanilan.kaynak, names)
         lines.append(f"- {describe_fund(item)} ({source})")
     return lines, result.problems
 

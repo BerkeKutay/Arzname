@@ -81,6 +81,15 @@ def build_income(gelir: GelirCikti, belge_id: str, sayfa: int) -> FonGeliri:
     )
 
 
+_AMOUNT_RANGE = re.compile(r"\s*(\d[\d.,]*)\s*[-–—]\s*(\d[\d.,]*)\s*")
+
+
+def _split_amount_range(cell: str) -> tuple[str, str] | None:
+    """ "121.449.900-182.174.850" gives its two ends; a single amount gives None."""
+    match = _AMOUNT_RANGE.fullmatch(cell)
+    return (match.group(1), match.group(2)) if match else None
+
+
 def _usage_row(
     item: KullanimSatiriCikti, unit_text: str, belge_id: str, sayfa: int
 ) -> FonKullanimDurumu:
@@ -88,15 +97,25 @@ def _usage_row(
     share = None
     if item.pay is not None and item.pay.strip():
         low, high = parse_percent_range(item.pay)
-        if high is not None:
-            raise ValueError(f"A share must be one number, got a range: {item.pay!r}")
-        share = _percent(low, kaynak)
+        if high is None:  # a share range is the plan's job (the plan page has it)
+            share = _percent(low, kaynak)
+    planned: dict[str, Deger] = {}
+    if (ends := _split_amount_range(item.toplam)) is not None:
+        planned = {
+            "toplam_alt": _amount(ends[0], unit_text, kaynak),
+            "toplam_ust": _amount(ends[1], unit_text, kaynak),
+        }
+    else:
+        planned = {"toplam": _amount(item.toplam, unit_text, kaynak)}
+    remaining = None
+    if item.kalan and item.kalan.strip() and _split_amount_range(item.kalan) is None:
+        remaining = _amount(item.kalan, unit_text, kaynak)
     return FonKullanimDurumu(
         amac=item.amac,
         pay=share,
-        toplam=_amount(item.toplam, unit_text, kaynak),
         kullanilan=_amount(item.kullanilan, unit_text, kaynak),
-        kalan=_amount(item.kalan, unit_text, kaynak) if item.kalan and item.kalan.strip() else None,
+        kalan=remaining,
+        **planned,
     )
 
 
@@ -196,7 +215,7 @@ def extract_usage_page(
     log_path: Path,
     prices: Mapping[str, ModelPrice],
     income: FonGeliri | None = None,
-    prompt_version: int = 2,
+    prompt_version: int = 3,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> UsageExtraction:

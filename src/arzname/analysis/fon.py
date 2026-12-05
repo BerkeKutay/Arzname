@@ -13,6 +13,7 @@ from difflib import SequenceMatcher
 from arzname.analysis.format import tr, tr_amount
 from arzname.schemas import FonGeliri, FonKullanimDurumu, FonKullanimPlani
 from arzname.validate.checks import Problem
+from arzname.validate.fon_checks import SHARE_TOLERANCE
 
 MATCH_THRESHOLD = 0.75  # name similarity (0 to 1) needed to call two purposes the same
 _ONE_PLACE = Decimal("0.1")
@@ -23,12 +24,14 @@ class FonKarsilastirma:
     amac: str  # the purpose as the usage report writes it
     plan_alt: Decimal
     plan_ust: Decimal
-    pay: Decimal  # our share: allocated amount / net funds * 100
-    aralikta: bool
-    toplam: Decimal
+    pay: Decimal | None  # our share: planned amount / net funds * 100 (None for amount ranges)
+    aralikta: bool | None  # None when the planned amount is a range: no verdict then
+    toplam: Decimal | None
     kullanilan: Decimal
     kalan: Decimal | None  # None when the report has no such column
     birim_metni: str  # e.g. "TL"
+    toplam_alt: Decimal | None = None  # planned amount range, when the report gives one
+    toplam_ust: Decimal | None = None
 
 
 @dataclass
@@ -70,6 +73,40 @@ def _pair(
     return [(plans[i], rows[j]) for i, j in sorted(pairs, key=lambda x: x[1])]
 
 
+def _range_item(
+    plan: FonKullanimPlani, row: FonKullanimDurumu, net: Decimal, problems: list[Problem]
+) -> FonKarsilastirma:
+    """A row whose planned amount is a range. Check it against the plan share, no verdict."""
+    assert row.toplam_alt is not None and row.toplam_ust is not None
+    low = plan.oran_alt.deger
+    high = plan.oran_ust.deger if plan.oran_ust else low
+    if net != 0:
+        from_low = row.toplam_alt.base_value() / net * 100
+        from_high = row.toplam_ust.base_value() / net * 100
+        if abs(from_low - low) > SHARE_TOLERANCE or abs(from_high - high) > SHARE_TOLERANCE:
+            problems.append(
+                Problem(
+                    "planned_range_mismatch",
+                    f"{row.amac!r}: planlanan tutar aralığından hesaplanan pay "
+                    f"%{from_low:.1f}-{from_high:.1f}, plandaki pay %{low}-{high}",
+                )
+            )
+    scale = "" if row.toplam_alt.olcek == "bir" else row.toplam_alt.olcek.capitalize() + " "
+    return FonKarsilastirma(
+        amac=row.amac,
+        plan_alt=low,
+        plan_ust=high,
+        pay=None,
+        aralikta=None,
+        toplam=None,
+        toplam_alt=row.toplam_alt.deger,
+        toplam_ust=row.toplam_ust.deger,
+        kullanilan=row.kullanilan.deger,
+        kalan=row.kalan.deger if row.kalan else None,
+        birim_metni=f"{scale}{row.toplam_alt.birim}",
+    )
+
+
 def compare_fund(
     plans: list[FonKullanimPlani], rows: list[FonKullanimDurumu], income: FonGeliri
 ) -> FonSonucu:
@@ -80,9 +117,13 @@ def compare_fund(
     paired_rows = {id(r) for _, r in pairs}
 
     for plan, row in pairs:
-        share = row.toplam.base_value() / net * 100
         low = plan.oran_alt.deger
         high = plan.oran_ust.deger if plan.oran_ust else low
+        if row.toplam is None:
+            assert row.toplam_alt is not None and row.toplam_ust is not None
+            result.items.append(_range_item(plan, row, net, result.problems))
+            continue
+        share = row.toplam.base_value() / net * 100
         scale = "" if row.toplam.olcek == "bir" else row.toplam.olcek.capitalize() + " "
         result.items.append(
             FonKarsilastirma(
@@ -117,10 +158,17 @@ def describe_fund(item: FonKarsilastirma) -> str:
         if item.plan_alt == item.plan_ust
         else f"%{tr(item.plan_alt)}-{tr(item.plan_ust)}"
     )
-    share = tr(item.pay.quantize(_ONE_PLACE, rounding=ROUND_HALF_UP))
-    position = "içinde" if item.aralikta else "dışında"
     unit = item.birim_metni
     remaining = f", kalan {tr_amount(item.kalan)} {unit}" if item.kalan is not None else ""
+    if item.pay is None or item.toplam is None:
+        assert item.toplam_alt is not None and item.toplam_ust is not None
+        return (
+            f"{item.amac}: planlanan pay {plan}, planlanan tutar "
+            f"{tr_amount(item.toplam_alt)}-{tr_amount(item.toplam_ust)} {unit}; "
+            f"kullanılan {tr_amount(item.kullanilan)} {unit}{remaining}."
+        )
+    share = tr(item.pay.quantize(_ONE_PLACE, rounding=ROUND_HALF_UP))
+    position = "içinde" if item.aralikta else "dışında"
     return (
         f"{item.amac}: planlanan pay {plan}, hesaplanan pay %{share} "
         f"({tr_amount(item.toplam)} {unit}); planlanan aralığın {position}; "

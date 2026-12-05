@@ -67,7 +67,8 @@ def plan_page_problems(
 def _row_problems(row: FonKullanimDurumu, net: FonGeliri | None) -> list[Problem]:
     problems: list[Problem] = []
     if (
-        row.kalan is not None
+        row.toplam is not None
+        and row.kalan is not None
         and row.kullanilan.base_value() + row.kalan.base_value() != row.toplam.base_value()
     ):
         problems.append(
@@ -77,7 +78,7 @@ def _row_problems(row: FonKullanimDurumu, net: FonGeliri | None) -> list[Problem
                 f"toplam {row.toplam.deger} etmiyor",
             )
         )
-    if row.pay is not None and net is not None and net.net.base_value() != 0:
+    if row.toplam is not None and row.pay is not None and net is not None and net.net.base_value():
         calculated = row.toplam.base_value() / net.net.base_value() * 100
         if abs(calculated - row.pay.deger) > SHARE_TOLERANCE:
             problems.append(
@@ -99,7 +100,14 @@ def usage_page_problems(
     problems: list[Problem] = []
     all_rows = rows + ([total] if total is not None else [])
     for row in all_rows:
-        for value in (row.pay, row.toplam, row.kullanilan, row.kalan):
+        for value in (
+            row.pay,
+            row.toplam,
+            row.toplam_alt,
+            row.toplam_ust,
+            row.kullanilan,
+            row.kalan,
+        ):
             if value is not None:
                 problems += value_problems(value, pages)
     for row in rows:
@@ -108,6 +116,7 @@ def usage_page_problems(
     if total is not None:
         for name in ("toplam", "kullanilan", "kalan"):
             if getattr(total, name) is None or any(getattr(r, name) is None for r in rows):
+                # A column that is missing, or printed as ranges in some rows, cannot be added up.
                 continue  # this column does not exist in the report
             summed = sum((getattr(r, name).base_value() for r in rows), Decimal(0))
             if summed != getattr(total, name).base_value():
@@ -118,7 +127,11 @@ def usage_page_problems(
                         f"toplam satırında {getattr(total, name).deger}",
                     )
                 )
-        if income is not None and total.toplam.base_value() != income.net.base_value():
+        if (
+            income is not None
+            and total.toplam is not None
+            and total.toplam.base_value() != income.net.base_value()
+        ):
             problems.append(
                 Problem(
                     "usage_total_not_net",
