@@ -4,6 +4,10 @@ Real LLM calls on the free Gemini tier (about 13 calls). Documents come from the
 cache (no new downloads when they are already cached). Writes:
   eval/results/latest.md          the table (numbers only, safe to commit)
   data/eval/report_<time>.json    full detail: every wrong and missing value (git-ignored)
+Every run is also logged to MLflow (data/mlflow.db, look at it with `uv run mlflow ui
+--backend-store-uri sqlite:///data/mlflow.db`). Held-out files (name starts with "heldout")
+are tagged `heldout`, the rest `dev`; a run never mixes the two.
+Without --only only the dev set runs; the held-out set needs --only heldout.
 Usage: uv run python scripts/run_eval.py [--only NAME_PART ...]
 """
 
@@ -17,6 +21,7 @@ from typing import Any
 from arzname.analysis.summary import DISCLAIMER
 from arzname.config import get_settings
 from arzname.evaluation.score import Flat, GoldDoc, Score, flat_fund, load_gold, score
+from arzname.evaluation.tracking import DEFAULT_URI, log_run
 from arzname.extract.fon import extract_plan_page, extract_usage_page
 from arzname.extract.ftr import extract_ftr_page
 from arzname.extract.gerceklesme import extract_page
@@ -102,8 +107,13 @@ def main() -> None:
     paths = [
         p
         for p in sorted(GOLD_DIR.glob("*.json"))
-        if not args.only or any(o in p.stem for o in args.only)
+        if (any(o in p.stem for o in args.only) if args.only else not p.stem.startswith("heldout"))
     ]
+    tags = {"heldout" if p.stem.startswith("heldout") else "dev" for p in paths}
+    if len(tags) != 1:
+        raise SystemExit("Do not mix dev and heldout files in one run: use --only.")
+    tag = tags.pop()
+    first_call = len(read_calls(LOG_PATH))
     for path in paths:
         gold = load_gold(path)
         pdf = downloader.download_pdf("attachment", gold.belge_id)
@@ -165,14 +175,24 @@ def main() -> None:
         f"Advice-language violations in {len(summaries)} summary files: **{advice}** (target 0).",
         "",
     ]
-    out = Path("eval/results/latest.md")
+    out = Path("eval/results") / ("latest.md" if tag == "dev" else f"{tag}_latest.md")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines), encoding="utf-8")
     report = Path("data/eval") / f"report_{datetime.now(UTC):%Y%m%d_%H%M%S}.json"
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps({"rows": rows, "details": details}, ensure_ascii=False, indent=1))
+    prompts = sorted({c.prompt_file for c in read_calls(LOG_PATH)[first_call:]})
+    run_id = log_run(
+        tracking_uri=DEFAULT_URI,
+        tag=tag,
+        params={"model": model, "provider": settings.llm_provider, "prompts": ", ".join(prompts)},
+        rows=rows,
+        advice_violations=advice,
+        artifacts=[out, report],
+    )
     print("\n".join(lines))
     print(f"Detail: {report}")
+    print(f"MLflow run: {run_id} (tag {tag})")
 
 
 if __name__ == "__main__":

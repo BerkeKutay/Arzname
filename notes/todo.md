@@ -110,3 +110,8 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
 - [x] `ipos.json` (4 IPOs: ticker, company, broker, document ids, pages). `scripts/extract_to_db.py` (LLM + DB) and `scripts/summary_from_db.py` (no LLM). Replaces `scripts/build_summary.py` (deleted).
 - Result in the DB: 12 documents; 9 `dogrulandi`; `elle_bakilacak`: HRKET FTR (document's own growth inconsistencies), ALBTN realization (known limit #2) and ALBTN fund (limit #4: validator cannot check shares without income on the plan page).
 - Open: MLflow next. Update CLAUDE.md "Mevcut durum" (DB layer done) when MLflow is finished.
+
+## MLflow (done 2026-12-05)
+- [x] `mlflow` added. `evaluation/tracking.py` (`log_run`) + `run_eval.py` logs every run (tag `dev` / `heldout`, params: model + prompt files, metrics per document and overall, artifacts: table + detail JSON). Local only: `data/mlflow.db`, `mlruns/` (git-ignored). View: `uv run mlflow ui --backend-store-uri sqlite:///data/mlflow.db`.
+- First logged runs: dev 388/393 = 98.7% (0 wrong); heldout (ALBTN, after the Baz Yıl fix) 66/86 = 76.7% (realization crashes, limit #2). Not a clean held-out number.
+- Open: CLAUDE.md "Mevcut durum" update (DB + MLflow done); a 5th IPO for a clean held-out test; limits #2–#4; GitHub Actions CI; Berke's hand-check of gold files; rotate Gemini key.

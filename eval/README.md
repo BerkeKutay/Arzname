@@ -25,3 +25,11 @@ Scoring logic and its tests: `src/arzname/evaluation/score.py`, `tests/test_eval
   (`data/eval/report_*.json`) for which ones.
 - The keys were written by Claude, the same assistant that wrote the extraction code.
   Independent checking by a human is still open (see `notes/todo.md`).
+
+## MLflow
+Every `run_eval.py` run is logged to MLflow, locally (`data/mlflow.db`, files in `mlruns/`, both git-ignored; no server, no cost). Look at the runs with:
+
+    uv run mlflow ui --backend-store-uri sqlite:///data/mlflow.db
+
+Each run has the tag `set` = `dev` (the 10 files the prompts were tuned on) or `heldout` (files starting with `heldout`, never used for tuning). A run never mixes the two: without `--only` only `dev` runs; `--only heldout` runs the held-out set (table in `eval/results/heldout_latest.md`). Logged: model, provider, prompt files used, accuracy overall and per document, wrong/missing counts, advice violations, seconds, tokens, and the result table + detail JSON as files.
+Note: the ALBTN FTR column fix was made after seeing its failure, so the held-out set is no longer clean. The first clean result (24/86 = 27.9%) is in `heldout_albtn.md`.
