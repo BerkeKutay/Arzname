@@ -78,3 +78,13 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 - [ ] Cross-check compared 0 items: the FTR has only the 9-month remainder of 2026. A full-year comparison would need Q1 actuals (not in these documents). Idea: compare against the realization's "Tam Yıl" column only when the FTR has a full year.
 - [x] Fund usage table with min–max amount ranges: `FonKullanimDurumu` has `toplam` OR `toplam_alt`/`toplam_ust` (Berke chose option A); prompt fon_kullanim.v3; range rows are checked against the plan share (`planned_range_mismatch`) and get no inside/outside verdict.
 - [x] Summaries rebuilt for HRKET, EKDMR, ISVEA (data/summaries/*.md): EKDMR and ISVEA all four documents `dogrulandi` on the first attempt; HRKET FTR `elle_bakilacak` (its own two growth inconsistencies); HRKET fund plan needed a retry.
+
+## Evaluation set — 2026-12-05
+- [x] 10 answer keys in `eval/gold` (3 FTR pages from images, 3 realization-type tables, 3 fund reports + HRKET FTR), scoring module + runner (`scripts/run_eval.py`), result in `eval/results/latest.md`.
+- Result (two runs): 391/393 = 99.5% and 388/393 = 98.7%; wrong numbers: 0. Misses are percent rows left out of İsvea's realization table, and they differ per run.
+- Advice-language scan on the 3 summaries: 0 violations (the runner exempts the summary's own disclaimer, as the unit test does).
+- [ ] Berke: check the gold files by hand (at least the FTR keys against the PDF images).
+- [ ] Held-out test: add a 4th IPO that is NEVER used for prompt tuning, run it once, report that number. This is the number that means something.
+- [ ] The extractor sometimes drops percent rows (margin, expense/sales) of a realization table. Decide whether to change the prompt; do it only after the held-out set exists, so we do not tune on the test.
+- [ ] MLflow (new dependency, ask Berke) once we want runs compared over time; for now the Markdown result is enough.
+- [ ] Haiku/Sonnet vs Gemini comparison can reuse `run_eval.py` with another provider (postponed, no Claude spend).

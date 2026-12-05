@@ -1,5 +1,7 @@
 {
   "_comment": "Hand transcription of FTR page 41 (PDF page index, 1-based) of HRKET, read from the page image and zoom-checked. Used as the answer key for the vision extractor. Growth 2029 and 2030 are inconsistent in the document itself.",
+  "ipo": "HRKET",
+  "kind": "ftr",
   "belge_id": "4028328c8f3f759b018f636cf125689d",
   "sayfa": 41,
   "birim_metni": "Bin EUR",

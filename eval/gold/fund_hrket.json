@@ -1,0 +1,83 @@
+{
+  "_comment": "Draft answer key written by Claude from the document's TEXT LAYER (not from model output). Cells are copied as printed. To be hand-checked by Berke.",
+  "ipo": "HRKET",
+  "kind": "fund",
+  "belge_id": "4028328d9b5e6824019b74438c297664",
+  "plan_sayfa": 3,
+  "usage_sayfa": 4,
+  "plan": {
+    "plan_satirlari": [
+      {
+        "amac": "Makine, ekipman, tesis ve proje yatırımları",
+        "oran": "%50 - 60",
+        "alinti": "Makine, ekipman, tesis ve proje yatırımları %50 - 60"
+      },
+      {
+        "amac": "Finansal borçluluğun azaltılması",
+        "oran": "%20 - 25",
+        "alinti": "Finansal borçluluğun azaltılması %20 - 25"
+      },
+      {
+        "amac": "Şirket’in işletme sermayesinin güçlendirilmesi",
+        "oran": "%20 - 25",
+        "alinti": "Şirket’in işletme sermayesinin güçlendirilmesi %20 - 25"
+      }
+    ],
+    "gelir": {
+      "birim_metni": "TL",
+      "brut": {
+        "metin": "1.344.000.000",
+        "alinti": "x"
+      },
+      "tahmini_masraf": {
+        "metin": "49.384.090",
+        "alinti": "x"
+      },
+      "gerceklesen_masraf": {
+        "metin": "42.336.000",
+        "alinti": "x"
+      },
+      "net": {
+        "metin": "1.301.664.000,00",
+        "alinti": "x"
+      }
+    }
+  },
+  "usage": {
+    "birim_metni": "TL",
+    "satirlar": [
+      {
+        "amac": "Makine, ekipman, tesis ve proje yatırımları",
+        "pay": "%55",
+        "toplam": "715.915.200,00",
+        "kullanilan": "715.915.200,00",
+        "kalan": "0",
+        "alinti": "Makine, ekipman, tesis ve proje yatırımları 715.915.200,00 715.915.200,00 0"
+      },
+      {
+        "amac": "Finansal borçluluğun azaltılması",
+        "pay": "%22,5",
+        "toplam": "292.874.400,00",
+        "kullanilan": "292.874.400,00",
+        "kalan": "0",
+        "alinti": "Finansal borçluluğun azaltılması 292.874.400,00 292.874.400,00 0"
+      },
+      {
+        "amac": "İşletme sermayesinin güçlendirilmesi",
+        "pay": "%22,5",
+        "toplam": "292.874.400,00",
+        "kullanilan": "292.874.400,00",
+        "kalan": "0",
+        "alinti": "İşletme sermayesinin güçlendirilmesi 292.874.400,00 292.874.400,00 0"
+      }
+    ],
+    "toplam_satiri": {
+      "amac": "Toplam",
+      "pay": null,
+      "toplam": "1.301.664.000,00",
+      "kullanilan": "1.301.664.000,00",
+      "kalan": "0",
+      "alinti": "Toplam 1.301.664.000,00 1.301.664.000,00 0"
+    }
+  }
+}

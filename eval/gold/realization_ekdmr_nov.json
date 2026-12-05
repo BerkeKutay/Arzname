@@ -1,0 +1,36 @@
+{
+  "_comment": "Draft answer key written by Claude from the document's TEXT LAYER (not from model output). Cells are copied as printed. To be hand-checked by Berke. The margin rows are left out on purpose: their cells are in unclear columns (no forecast under the forecast column).",
+  "ipo": "EKDMR",
+  "kind": "realization",
+  "belge_id": "4028328da17e515f01a1b149e63566ba",
+  "sayfa": 4,
+  "olcek_birim_metni": "Bin ABD Doları",
+  "kosul": null,
+  "donem": "30.09.2026",
+  "satirlar": [
+    {
+      "kalem": "Net Satışlar",
+      "tahmin": "429.600",
+      "gerceklesen": "422.102",
+      "oran": "98,3%",
+      "yillik_tahmin": "572.801",
+      "alinti": "Net Satışlar 572.801 429.600 422.102 98,3%"
+    },
+    {
+      "kalem": "Brüt Kar",
+      "tahmin": "33.040",
+      "gerceklesen": "19.035",
+      "oran": "57,6%",
+      "yillik_tahmin": "44.053",
+      "alinti": "Brüt Kar 44.053 33.040 19.035 57,6%"
+    },
+    {
+      "kalem": "Düzeltilmiş FAVÖK",
+      "tahmin": "30.393",
+      "gerceklesen": "12.920",
+      "oran": "42,5%",
+      "yillik_tahmin": "40.524",
+      "alinti": "Düzeltilmiş FAVÖK 40.524 30.393 12.920 42,5%"
+    }
+  ]
+}

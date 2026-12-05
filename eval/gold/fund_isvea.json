@@ -1,0 +1,106 @@
+{
+  "_comment": "Draft answer key written by Claude from the document's TEXT LAYER (not from model output). Cells are copied as printed. To be hand-checked by Berke.",
+  "ipo": "ISVEA",
+  "kind": "fund",
+  "belge_id": "4028328c9f52dc3f01a06102e49074b7",
+  "plan_sayfa": 3,
+  "usage_sayfa": 3,
+  "plan": {
+    "plan_satirlari": [
+      {
+        "amac": "Öztüketime Yönelik Yenilenebilir Enerji Yatırımları",
+        "oran": "%10-%15",
+        "alinti": "Öztüketime Yönelik Yenilenebilir Enerji Yatırımları %10-%15"
+      },
+      {
+        "amac": "Sürdürülebilirlik İlkeleri Çerçevesinde Makine ve Ekipman Yatırımları",
+        "oran": "%20-%30",
+        "alinti": "Sürdürülebilirlik İlkeleri Çerçevesinde Makine ve Ekipman Yatırımları %20-%30"
+      },
+      {
+        "amac": "Kiralama Yoluyla Elde Edilen Makine ve Teçhizatların Satın Alma Yatırımları",
+        "oran": "%10-%15",
+        "alinti": "Kiralama Yoluyla Elde Edilen Makine ve Teçhizatların Satın Alma Yatırımları %10-%15"
+      },
+      {
+        "amac": "Finansal Borçluluğun Azaltılması",
+        "oran": "%15-%25",
+        "alinti": "Finansal Borçluluğun Azaltılması %15-%25"
+      },
+      {
+        "amac": "Büyümenin Finansmanı (İşletme Sermayesi)",
+        "oran": "%15-%25",
+        "alinti": "Büyümenin Finansmanı (İşletme Sermayesi) %15-%25"
+      }
+    ],
+    "gelir": {
+      "birim_metni": "TL",
+      "brut": {
+        "metin": "1.254.000.000",
+        "alinti": "x"
+      },
+      "tahmini_masraf": null,
+      "gerceklesen_masraf": {
+        "metin": "39.501.000",
+        "alinti": "x"
+      },
+      "net": {
+        "metin": "1.214.499.000",
+        "alinti": "x"
+      }
+    }
+  },
+  "usage": {
+    "birim_metni": "TL",
+    "satirlar": [
+      {
+        "amac": "Öztüketime Yönelik Yenilenebilir Enerji Yatırımları",
+        "pay": null,
+        "toplam": "121.449.900-182.174.850",
+        "kullanilan": "0",
+        "kalan": null,
+        "alinti": "Öztüketime Yönelik Yenilenebilir Enerji Yatırımları 121.449.900-182.174.850 0 "
+      },
+      {
+        "amac": "Sürdürülebilirlik İlkeleri Çerçevesinde Makine ve Ekipman Yatırımları",
+        "pay": null,
+        "toplam": "242.899.800-364.349.700",
+        "kullanilan": "0",
+        "kalan": null,
+        "alinti": "Sürdürülebilirlik İlkeleri Çerçevesinde Makine ve Ekipman Yatırımları 242.899.800-364.349.700 0 "
+      },
+      {
+        "amac": "Kiralama Yoluyla Elde Edilen Makine ve Teçhizatların Satın Alma Yatırımları",
+        "pay": null,
+        "toplam": "121.449.900-182.174.850",
+        "kullanilan": "0",
+        "kalan": null,
+        "alinti": "Kiralama Yoluyla Elde Edilen Makine ve Teçhizatların Satın Alma Yatırımları 121.449.900-182.174.850 0 "
+      },
+      {
+        "amac": "Finansal Borçluluğun Azaltılması",
+        "pay": null,
+        "toplam": "182.174.850-303.624.750",
+        "kullanilan": "0",
+        "kalan": null,
+        "alinti": "Finansal Borçluluğun Azaltılması 182.174.850-303.624.750 0 "
+      },
+      {
+        "amac": "Büyümenin Finansmanı (İşletme Sermayesi)",
+        "pay": null,
+        "toplam": "182.174.850-303.624.750",
+        "kullanilan": "0",
+        "kalan": null,
+        "alinti": "Büyümenin Finansmanı (İşletme Sermayesi) 182.174.850-303.624.750 0 "
+      }
+    ],
+    "toplam_satiri": {
+      "amac": "TOPLAM",
+      "pay": null,
+      "toplam": "1.214.499.000",
+      "kullanilan": "0",
+      "kalan": "1.214.499.000",
+      "alinti": "TOPLAM 1.214.499.000 0 1.214.499.000"
+    }
+  }
+}

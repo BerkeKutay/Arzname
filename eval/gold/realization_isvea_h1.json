@@ -1,0 +1,60 @@
+{
+  "_comment": "Draft answer key written by Claude from the document's TEXT LAYER (not from model output). Cells are copied as printed. To be hand-checked by Berke.",
+  "ipo": "ISVEA",
+  "kind": "realization",
+  "belge_id": "4028328c9f52dc3f01a0575031172285",
+  "sayfa": 4,
+  "olcek_birim_metni": "(TL)",
+  "kosul": null,
+  "donem": "01.01-30.06.2026",
+  "satirlar": [
+    {
+      "kalem": "Net Satışlar / Hasılat",
+      "tahmin": "1.643.011.808",
+      "gerceklesen": "1.230.746.204",
+      "oran": "%74,9",
+      "yillik_tahmin": "3.286.023.616",
+      "alinti": "Net Satışlar / Hasılat 3.286.023.616 1.643.011.808 1.230.746.204 %74,9"
+    },
+    {
+      "kalem": "Satışların Maliyeti (-)",
+      "tahmin": "-1.134.062.867",
+      "gerceklesen": "-884.062.095",
+      "oran": "%78,0",
+      "yillik_tahmin": "-2.268.125.733",
+      "alinti": "Satışların Maliyeti (-) -2.268.125.733 -1.134.062.867 -884.062.095 %78,0"
+    },
+    {
+      "kalem": "Brüt Kar",
+      "tahmin": "508.948.942",
+      "gerceklesen": "346.684.109",
+      "oran": "%68,1",
+      "yillik_tahmin": "1.017.897.883",
+      "alinti": "Brüt Kar 1.017.897.883 508.948.942 346.684.109 %68,1"
+    },
+    {
+      "kalem": "Brüt Kar Marjı",
+      "tahmin": "%31,0",
+      "gerceklesen": "%28,2",
+      "oran": null,
+      "yillik_tahmin": "%31,0",
+      "alinti": "Brüt Kar Marjı %31,0 %31,0 %28,2"
+    },
+    {
+      "kalem": "Faaliyet Giderleri (-)",
+      "tahmin": "-167.090.089",
+      "gerceklesen": "-125.491.682",
+      "oran": "%75,1",
+      "yillik_tahmin": "-334.180.177",
+      "alinti": "Faaliyet Giderleri (-) -334.180.177 -167.090.089 -125.491.682 %75,1"
+    },
+    {
+      "kalem": "Faaliyet Giderleri / Satışlar",
+      "tahmin": "%10,2",
+      "gerceklesen": "%10,2",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Faaliyet Giderleri / Satışlar %10,2 %10,2"
+    }
+  ]
+}

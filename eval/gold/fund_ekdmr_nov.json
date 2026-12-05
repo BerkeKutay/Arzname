@@ -1,0 +1,87 @@
+{
+  "_comment": "Draft answer key written by Claude from the document's TEXT LAYER (not from model output). Cells are copied as printed. To be hand-checked by Berke.",
+  "ipo": "EKDMR",
+  "kind": "fund",
+  "belge_id": "4028328da17e515f01a1b1468c006659",
+  "plan_sayfa": 6,
+  "usage_sayfa": 6,
+  "plan": {
+    "plan_satirlari": [
+      {
+        "amac": "Yenilenebilir Enerji Yatırımları",
+        "oran": "25",
+        "alinti": "Yenilenebilir Enerji Yatırımları 25"
+      },
+      {
+        "amac": "Hammadde Tedariki ve İşletme Sermayesi İhtiyacının Finansmanı",
+        "oran": "40",
+        "alinti": "Hammadde Tedariki ve İşletme Sermayesi İhtiyacının Finansmanı 40"
+      },
+      {
+        "amac": "Yeşil Çelik Haddehane Modernizasyonu ve Kapasite Artışı Yatırımları",
+        "oran": "25",
+        "alinti": "Yeşil Çelik Haddehane Modernizasyonu ve Kapasite Artışı Yatırımları 25"
+      },
+      {
+        "amac": "Kütük Kaynatma Sistemi Yatırımı",
+        "oran": "10",
+        "alinti": "Kütük Kaynatma Sistemi Yatırımı 10"
+      }
+    ],
+    "gelir": {
+      "birim_metni": "TL",
+      "brut": null,
+      "tahmini_masraf": null,
+      "gerceklesen_masraf": null,
+      "net": {
+        "metin": "1.716.546.193,00",
+        "alinti": "x"
+      }
+    }
+  },
+  "usage": {
+    "birim_metni": "TL",
+    "satirlar": [
+      {
+        "amac": "Yenilenebilir Enerji Yatırımları",
+        "pay": "25",
+        "toplam": "429.136.548,25",
+        "kullanilan": "429.136.548,25",
+        "kalan": null,
+        "alinti": "Yenilenebilir Enerji Yatırımları 429.136.548,25 429.136.548,25 "
+      },
+      {
+        "amac": "Hammadde Tedariki ve İşletme Sermayesi İhtiyacının Finansmanı",
+        "pay": "40",
+        "toplam": "686.618.477,20",
+        "kullanilan": "546.600.000,00",
+        "kalan": null,
+        "alinti": "Hammadde Tedariki ve İşletme Sermayesi İhtiyacının Finansmanı 686.618.477,20 546.600.000,00 "
+      },
+      {
+        "amac": "Yeşil Çelik Haddehane Modernizasyonu ve Kapasite Artışı Yatırımları",
+        "pay": "25",
+        "toplam": "429.136.548,25",
+        "kullanilan": "0,00",
+        "kalan": null,
+        "alinti": "Yeşil Çelik Haddehane Modernizasyonu ve Kapasite Artışı Yatırımları 429.136.548,25 0,00 "
+      },
+      {
+        "amac": "Kütük Kaynatma Sistemi Yatırımı",
+        "pay": "10",
+        "toplam": "171.654.619,30",
+        "kullanilan": "17.820.088,11",
+        "kalan": null,
+        "alinti": "Kütük Kaynatma Sistemi Yatırımı 171.654.619,30 17.820.088,11 "
+      }
+    ],
+    "toplam_satiri": {
+      "amac": "TOPLAM HALKA ARZ NET GELİRİ",
+      "pay": "100",
+      "toplam": "1.716.546.193,00",
+      "kullanilan": "993.556.636,36",
+      "kalan": null,
+      "alinti": "TOPLAM HALKA ARZ NET GELİRİ 1.716.546.193,00 993.556.636,36 "
+    }
+  }
+}

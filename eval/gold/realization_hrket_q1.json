@@ -1,0 +1,68 @@
+{
+  "_comment": "Draft answer key written by Claude from the document's TEXT LAYER (not from model output). Cells are copied as printed. To be hand-checked by Berke.",
+  "ipo": "HRKET",
+  "kind": "realization",
+  "belge_id": "4028328c9e276fa9019e602ca66236c1",
+  "sayfa": 6,
+  "olcek_birim_metni": "Bin EUR",
+  "kosul": "TMS 29 etkisi hariç",
+  "donem": "01.01.2026-31.03.2026",
+  "satirlar": [
+    {
+      "kalem": "Net Satışlar",
+      "tahmin": "31.360",
+      "gerceklesen": "31.767",
+      "oran": "101%",
+      "yillik_tahmin": "125.438",
+      "alinti": "Net Satışlar 125.438 31.360 31.767 101%"
+    },
+    {
+      "kalem": "Satışların Maliyeti",
+      "tahmin": "-17.564",
+      "gerceklesen": "-24.742",
+      "oran": "141%",
+      "yillik_tahmin": "-70.254",
+      "alinti": "Satışların Maliyeti -70.254 -17.564 -24.742 141%"
+    },
+    {
+      "kalem": "Brüt Kar",
+      "tahmin": "13.796",
+      "gerceklesen": "7.026",
+      "oran": "51%",
+      "yillik_tahmin": "55.184",
+      "alinti": "Brüt Kar 55.184 13.796 7.026 51%"
+    },
+    {
+      "kalem": "Brüt Kar Marjı (%)",
+      "tahmin": "44,0%",
+      "gerceklesen": "22,1%",
+      "oran": null,
+      "yillik_tahmin": "44,0%",
+      "alinti": "Brüt Kar Marjı (%) 44,0% 44,0% 22,1%"
+    },
+    {
+      "kalem": "FVÖK",
+      "tahmin": "9.836",
+      "gerceklesen": "787",
+      "oran": "8%",
+      "yillik_tahmin": "39.342",
+      "alinti": "FVÖK 39.342 9.836 787 8%"
+    },
+    {
+      "kalem": "FAVÖK",
+      "tahmin": "12.618",
+      "gerceklesen": "7.210",
+      "oran": "57%",
+      "yillik_tahmin": "50.471",
+      "alinti": "FAVÖK 50.471 12.618 7.210 57%"
+    },
+    {
+      "kalem": "FAVÖK Marjı",
+      "tahmin": "40,24%",
+      "gerceklesen": "22,7%",
+      "oran": null,
+      "yillik_tahmin": "40,24%",
+      "alinti": "FAVÖK Marjı 40,24% 40,24% 22,7%"
+    }
+  ]
+}
