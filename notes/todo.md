@@ -60,3 +60,9 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 ## Retry and status (2026-12-05)
 - [x] `status.py` (Durum + allowed moves), `extract/retry.py` (max 2 retries, keeps the best attempt, stops early when a retry returns the same problems). Quote check now ignores a line break after a digit-hyphen ("00-\nTL"). HRKET summary run: realization, fund plan, fund usage verified on the first attempt; FTR ends in `elle_bakilacak` after 2 attempts because the document itself has two growth inconsistencies (this is the intended outcome, a human looks).
 - [ ] Next: store the status per document (needs SQLAlchemy: ask Berke), translate problem messages to Turkish, second IPO.
+
+## Second IPO (Ekinciler / EKDMR) — 2026-12-05
+- [x] Realization report works on a second layout after: unit aliases ("Bin ABD Doları"), skipping rows without a forecast cell, prompt v3 (default).
+- [ ] Fund report: new schema needed (single percent, planned and used amount, no remaining). Ask Berke.
+- [ ] Cross-check: add explicit annual-forecast field instead of parsing the quote. Ask Berke (schema change).
+- [ ] Find the A1 Capital FTR notification id for EKDMR (search did not show it; KAP company page is JavaScript).

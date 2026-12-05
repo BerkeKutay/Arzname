@@ -47,3 +47,15 @@ Hand check of v2 against the page: all 14 forecast/actual numbers and all 5 stat
 - The gold file `eval/gold/ftr_hrket_p41.json` is my own reading of the page image (zoom-checked), so it is not fully independent of the model. Independent support: FTR 2026 net sales 125.438, FVÖK 39.342 and FAVÖK 50.471 are exactly the annual forecast numbers in the realization report (a different document with a text layer), and 50.471 / 125.438 = 40.24%, the margin that report prints.
 - **A real inconsistency in the document:** the printed yearly growth for 2029 (%10,2) and 2030 (%10,1) does not match the sales (181.310 / 164.310 = 10.35%, 199.246 / 181.310 = 9.89%). I zoomed into the image to make sure it is not a misreading. All other 7 growth values and all 20 margin values agree with the sales within 0.1 point. Our checker reports exactly these two.
 - The quote of a value read from an image cannot be searched in text (the page has none). For scans we check that the numbers agree with each other instead (growth, margins, consecutive years). The weakness: a wrong number that still fits all these checks is not found. A second model run or a human check of the important cells is the answer later.
+
+## Second IPO: Ekinciler (EKDMR), 2026-12-05 — does the code generalise?
+
+Documents found by web search (KAP notification ids), downloaded politely (4 PDFs, text layer, no OCR needed):
+realization report Aug (1647239) and Nov (1694041); fund report Aug (1647238) and Nov (1694036).
+The A1 Capital FTR itself was NOT found by search yet.
+
+| Part | Result |
+| --- | --- |
+| Realization report (page 4 of both) | Different layout (6-month forecast, ratio, annual forecast; "Bin ABD Doları"; no "(T)/(G)"). Prompt v2 and the unit parser failed at first (`Cannot read scale and unit`, then empty forecast cells for margin rows). After unit aliases, rows without a forecast cell skipped in code and prompt v3 (column chosen by period): Aug 3 rows, Nov 3 rows, 0 problems, printed ratios match ours. HRKET unchanged with v3 (7 rows, 0 problems). |
+| Fund report | Does NOT fit our schemas: one table (purpose, %, planned amount, used amount), single percents (no ranges), no remaining column, income sentence has only net. Needs a schema decision. |
+| Cross-check FTR vs realization | The "first number after the label is the annual forecast" rule is wrong for this layout (annual forecast is the LAST column). Needs an explicit `yillik_tahmin` field instead of reading the quote. |

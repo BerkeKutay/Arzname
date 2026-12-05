@@ -20,6 +20,8 @@ from arzname.validate.checks import Problem, row_problems
 
 _SCALES: tuple[str, ...] = get_args(Olcek)
 _TABLE_UNITS: tuple[str, ...] = ("TL", "EUR", "USD")  # units a table header can carry
+# Currency written in words. Only exact names: "Bin Euro" stays unknown on purpose.
+_UNIT_WORDS = {"abd doları": "USD", "amerikan doları": "USD"}
 
 
 def split_scale_and_unit(text: str) -> tuple[Olcek, Birim]:
@@ -35,6 +37,9 @@ def split_scale_and_unit(text: str) -> tuple[Olcek, Birim]:
     else:
         scale, rest = "bir", tokens
 
+    words = " ".join(rest).replace("İ", "i").replace("I", "ı").lower()
+    if words in _UNIT_WORDS:
+        return scale, _UNIT_WORDS[words]  # type: ignore[return-value]
     if len(rest) != 1 or rest[0].upper() not in _TABLE_UNITS:
         raise ValueError(f"Cannot read scale and unit from: {text!r}")
     return scale, rest[0].upper()  # type: ignore[return-value]
@@ -65,7 +70,10 @@ def _make_row(row: SatirCikti, table: TabloCikti, belge_id: str, sayfa: int) -> 
 
 def build_rows(table: TabloCikti, belge_id: str, sayfa: int) -> list[Gerceklesme]:
     """Convert the LLM's table into `Gerceklesme` rows, each value with its source."""
-    return [_make_row(row, table, belge_id, sayfa) for row in table.satirlar]
+    # A row with an empty forecast or actual cell has nothing to compare (for example a margin
+    # printed only for the actual period). It is left out; we never invent the missing cell.
+    comparable = [r for r in table.satirlar if r.tahmin.strip() and r.gerceklesen.strip()]
+    return [_make_row(row, table, belge_id, sayfa) for row in comparable]
 
 
 @dataclass(frozen=True)
@@ -83,7 +91,7 @@ def extract_page(
     sayfa: int,
     log_path: Path,
     prices: Mapping[str, ModelPrice],
-    prompt_version: int = 2,
+    prompt_version: int = 3,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> PageExtraction:

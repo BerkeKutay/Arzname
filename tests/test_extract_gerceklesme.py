@@ -57,6 +57,9 @@ def make_table(*rows: SatirCikti) -> TabloCikti:
         ("Milyar USD", ("milyar", "USD")),
         ("TL", ("bir", "TL")),
         ("  bin   eur ", ("bin", "EUR")),
+        ("Bin ABD Doları", ("bin", "USD")),
+        ("BİN AMERİKAN DOLARI", ("bin", "USD")),
+        ("Milyon ABD Doları", ("milyon", "USD")),
     ],
 )
 def test_splits_scale_and_unit(text: str, expected: tuple[str, str]) -> None:
@@ -143,3 +146,16 @@ def test_rows_from_the_real_page_pass_every_validator_check() -> None:
     rows = build_rows(make_table(NET_SALES, COST, MARGIN), belge_id=DOC, sayfa=6)
     for row in rows:
         assert row_problems(row, {6: PAGE_TEXT}) == []
+
+
+def test_a_row_without_a_forecast_cell_is_left_out_not_invented() -> None:
+    # Some reports print margins for the actual period only; nothing to compare.
+    no_forecast = SatirCikti(
+        kalem="Brüt Kar Marjı",
+        tahmin="",
+        gerceklesen="5,5%",
+        oran=None,
+        alinti="Brüt Kar Marjı 5,5% 5,4% 7,7%",
+    )
+    rows = build_rows(make_table(NET_SALES, no_forecast), DOC, 6)
+    assert [r.kalem for r in rows] == ["Net Satışlar"]
