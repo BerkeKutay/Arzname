@@ -18,7 +18,9 @@ from arzname.llm.gemini import create_gemini_provider
 from arzname.parse.finder import find_ftr_table_pages
 from arzname.parse.ocr import ocr_page, read_cached_pages, tesseract_runner
 from arzname.parse.pdf import ParsedDocument, render_page_png
+from arzname.analysis.gerceklesme import compare, describe
 from arzname.validate.cross_checks import ftr_vs_realization
+from arzname.validate.language import advice_language_problems
 
 LOG_PATH = Path("data/llm_calls.jsonl")
 TESSDATA = Path("data/tessdata")
@@ -84,6 +86,13 @@ def main() -> None:
     print(f"  equal in both documents ({len(result.matched)}): {', '.join(result.matched)}")
     for problem in result.problems:
         print(f"  [{problem.code}] {problem.message}")
+
+    print("FORECAST VS ACTUAL")
+    for row in real.rows:
+        line = describe(compare(row))
+        print(f"  {line}")
+        for problem in advice_language_problems(line):
+            print(f"  [{problem.code}] {problem.message}")
 
 
 if __name__ == "__main__":

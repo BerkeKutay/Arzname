@@ -48,3 +48,7 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 - [ ] Other FTR tables: revenue projection (pages 42 and 43), valuation summary and weights, discount rate. Needs new schemas.
 - [x] Cross-document check in code (`validate/cross_checks.py`): on HRKET, Net Satışlar, FVÖK, FAVÖK and FAVÖK Marjı for 2026 are equal in both documents (`scripts/run_ftr_cross.py`). Not compared: items only one document has (Brüt Kar, FVÖK Marjı).
 - [ ] Idea: page 7 repeats part of the same table as text-like OCR; reading both pages and comparing them would be a second independent check of the FTR numbers.
+
+## Analysis (2026-12-05)
+- [x] `analysis/gerceklesme.py`: own ratio and difference per row, printed ratio kept for comparison, plain Turkish sentence (`describe`); `validate/language.py` scans generated text for advice words. HRKET Q1 2026: all 7 rows produced; our ratios match the printed ones within rounding.
+- [ ] Next: fund plan vs actual comparison (same style), then a per-IPO summary page that joins all three document types.
