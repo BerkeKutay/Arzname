@@ -90,9 +90,10 @@ def test_empty_cells_are_skipped() -> None:
     assert [f.yil for f in forecasts] == [2024, 2026]
 
 
-def test_year_that_is_not_a_number_raises() -> None:
+def test_garbled_year_with_digits_still_raises() -> None:
+    # A header that looks like a year but is not readable must stop the run, not vanish.
     with pytest.raises(ValueError):
-        build_forecasts(table(("Vergi", ["1"]), years=["abc"]), DOC, PAGE)
+        build_forecasts(table(("Vergi", ["1"]), years=["2O26"]), DOC, PAGE)
 
 
 # --- ftr_page_problems ---------------------------------------------------------------
@@ -226,3 +227,11 @@ def test_rows_labelled_as_percent_or_margin_are_percentages_even_without_a_sign(
     assert find(forecasts, "FAVÖK Marjı (%)", 2026).deger.birim == "%"
     assert find(forecasts, "Brüt Kar Marjı", 2027).deger.birim == "%"
     assert find(forecasts, "Net Satışlar", 2026).deger.birim == "EUR"
+
+
+@pytest.mark.parametrize("label", ["Baz Yıl", "Uç Değer", "Devam Eden Değer"])
+def test_label_columns_without_digits_are_skipped(label: str) -> None:
+    # Held-out ALBTN: the table ends with a "Baz Yıl" (base year) column, which is not a year.
+    t = table(("Net Satışlar", ["100", "110", "999"]), years=["2026T", "2027T", label])
+    forecasts = build_forecasts(t, DOC, PAGE)
+    assert sorted(f.yil for f in forecasts) == [2026, 2027]

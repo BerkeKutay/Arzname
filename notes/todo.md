@@ -101,3 +101,4 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
   3. Finder: ranked page 16 (profitability ratios) first for the FTR; the real forecast tables are pages 21, 26, 27 of part 2. Pipeline picks `[0]`, so it would extract the wrong page. 1 IPO so far.
   4. Fund report: income (brüt/net) is on the usage page, not the plan page, so `gelir` is None on the plan page (handled in the key as None).
 - Decision pending (Berke): fix #1 only (rule: 2 IPOs) and re-run on a 5th IPO, or accept and move on.
+- [x] Fixed limit #1 only (2026-12-05): header columns with no digit ("Baz Yıl", "Uç Değer", "Devam Eden Değer") are skipped; garbled headers with digits still raise. Re-run of the ALBTN FTR: 42/42 (`eval/results/heldout_albtn_after_baz_yil_fix.md`). This is NOT a clean held-out number any more (the fix targeted this document). The clean held-out result stays 24/86 = 27.9%. Limits #2–#4 are still open. Next clean test needs a 5th IPO.

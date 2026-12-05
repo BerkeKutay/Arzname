@@ -26,8 +26,11 @@ _YEAR = re.compile(r"(\d{4})\D{0,3}")  # P = projection; footnote marks are read
 
 def _year(text: str) -> int | None:
     """ "2026" and "2026P" (P = projection) give 2026. "2026/09*" is only part of a year
-    (the remaining nine months): None, the column is skipped. Anything else is an error."""
+    (the remaining nine months): None, the column is skipped. A label with no digit at all
+    ("Baz Yıl", "Uç Değer") is not a year column either: skipped. Anything else is an error."""
     cleaned = text.strip()
+    if not any(char.isdigit() for char in cleaned):
+        return None
     match = _YEAR.fullmatch(cleaned)
     if match:
         return int(match.group(1))
