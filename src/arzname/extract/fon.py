@@ -5,9 +5,18 @@ numbers, reads ranges, splits units and adds the source.
 """
 
 import re
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal
+from pathlib import Path
+
+from pydantic import BaseModel
 
 from arzname.extract.gerceklesme import split_scale_and_unit
+from arzname.llm.client import LlmProvider, complete_structured
+from arzname.llm.log import ModelPrice
+from arzname.llm.prompts import load_prompt
 from arzname.schemas import Deger, FonGeliri, FonKullanimDurumu, FonKullanimPlani, Kaynak
 from arzname.schemas.cikti import (
     DegerCikti,
@@ -17,6 +26,8 @@ from arzname.schemas.cikti import (
     PlanSayfasiCikti,
 )
 from arzname.utils.numbers import parse_tr_number
+from arzname.validate.checks import Problem
+from arzname.validate.fon_checks import plan_page_problems, usage_page_problems
 
 _NUMBER = r"\d+(?:,\d+)?"
 # "%50 - 60", "%20-25", "% 20 - %25", "%100", "%22,5": one number or a range of two.
@@ -98,3 +109,111 @@ def build_usage_rows(
     if page.toplam_satiri is not None:
         total = _usage_row(page.toplam_satiri, page.birim_metni, belge_id, sayfa)
     return rows, total
+
+
+@dataclass(frozen=True)
+class PlanExtraction:
+    plans: list[FonKullanimPlani]
+    income: FonGeliri | None
+    problems: list[Problem]  # empty means every automatic check passed
+
+
+@dataclass(frozen=True)
+class UsageExtraction:
+    rows: list[FonKullanimDurumu]
+    total: FonKullanimDurumu | None
+    problems: list[Problem]
+
+
+def _ask[T: BaseModel](
+    *,
+    prompt_name: str,
+    schema: type[T],
+    provider: LlmProvider,
+    model: str,
+    page_text: str,
+    belge_id: str,
+    log_path: Path,
+    prices: Mapping[str, ModelPrice],
+    prompt_version: int,
+    prompts_dir: Path,
+    now: Callable[[], datetime],
+) -> T:
+    prompt = load_prompt(prompt_name, prompt_version, prompts_dir)
+    return complete_structured(
+        provider=provider,
+        model=model,
+        prompt=prompt,
+        values={"page_text": page_text},
+        schema=schema,
+        log_path=log_path,
+        prices=prices,
+        document_id=belge_id,
+        now=now,
+    )
+
+
+def extract_plan_page(
+    *,
+    provider: LlmProvider,
+    model: str,
+    page_text: str,
+    belge_id: str,
+    sayfa: int,
+    log_path: Path,
+    prices: Mapping[str, ModelPrice],
+    prompt_version: int = 1,
+    prompts_dir: Path = Path("prompts"),
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> PlanExtraction:
+    """Read the plan table and the income sentences of one page, then check them."""
+    answer = _ask(
+        prompt_name="fon_plan",
+        schema=PlanSayfasiCikti,
+        provider=provider,
+        model=model,
+        page_text=page_text,
+        belge_id=belge_id,
+        log_path=log_path,
+        prices=prices,
+        prompt_version=prompt_version,
+        prompts_dir=prompts_dir,
+        now=now,
+    )
+    plans = build_plan_rows(answer, belge_id, sayfa)
+    income = build_income(answer.gelir, belge_id, sayfa) if answer.gelir is not None else None
+    problems = plan_page_problems(plans, income, {sayfa: page_text})
+    return PlanExtraction(plans=plans, income=income, problems=problems)
+
+
+def extract_usage_page(
+    *,
+    provider: LlmProvider,
+    model: str,
+    page_text: str,
+    belge_id: str,
+    sayfa: int,
+    log_path: Path,
+    prices: Mapping[str, ModelPrice],
+    income: FonGeliri | None = None,
+    prompt_version: int = 1,
+    prompts_dir: Path = Path("prompts"),
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> UsageExtraction:
+    """Read the usage table of one page. Pass the income of the plan page to check the shares."""
+    answer = _ask(
+        prompt_name="fon_kullanim",
+        schema=KullanimSayfasiCikti,
+        provider=provider,
+        model=model,
+        page_text=page_text,
+        belge_id=belge_id,
+        log_path=log_path,
+        prices=prices,
+        prompt_version=prompt_version,
+        prompts_dir=prompts_dir,
+        now=now,
+    )
+    rows, total = build_usage_rows(answer, belge_id, sayfa)
+    problems = usage_page_problems(rows, total, income, {sayfa: page_text})
+    return UsageExtraction(rows=rows, total=total, problems=problems)
