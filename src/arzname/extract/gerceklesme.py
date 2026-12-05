@@ -4,11 +4,19 @@ The LLM only copies text (see schemas/cikti.py). Everything that needs rules is 
 in Python, where it is tested: reading numbers, splitting "Bin EUR", adding the source.
 """
 
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import get_args
 
+from arzname.llm.client import LlmProvider, complete_structured
+from arzname.llm.log import ModelPrice
+from arzname.llm.prompts import load_prompt
 from arzname.schemas import Birim, Deger, Gerceklesme, Kaynak, Olcek
 from arzname.schemas.cikti import SatirCikti, TabloCikti
 from arzname.utils.numbers import parse_tr_number
+from arzname.validate.checks import Problem, row_problems
 
 _SCALES: tuple[str, ...] = get_args(Olcek)
 _TABLE_UNITS: tuple[str, ...] = ("TL", "EUR", "USD")  # units a table header can carry
@@ -58,3 +66,43 @@ def _make_row(row: SatirCikti, table: TabloCikti, belge_id: str, sayfa: int) -> 
 def build_rows(table: TabloCikti, belge_id: str, sayfa: int) -> list[Gerceklesme]:
     """Convert the LLM's table into `Gerceklesme` rows, each value with its source."""
     return [_make_row(row, table, belge_id, sayfa) for row in table.satirlar]
+
+
+@dataclass(frozen=True)
+class PageExtraction:
+    rows: list[Gerceklesme]
+    problems: list[Problem]  # empty means every automatic check passed
+
+
+def extract_page(
+    *,
+    provider: LlmProvider,
+    model: str,
+    page_text: str,
+    belge_id: str,
+    sayfa: int,
+    log_path: Path,
+    prices: Mapping[str, ModelPrice],
+    prompts_dir: Path = Path("prompts"),
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> PageExtraction:
+    """Read one page: LLM copies the table, Python builds the rows, the validator checks them.
+
+    Rows with problems are kept and the problems are reported. What to do with them
+    (retry, manual review) is decided by the caller, not hidden here.
+    """
+    prompt = load_prompt("gerceklesme", 1, prompts_dir)
+    table = complete_structured(
+        provider=provider,
+        model=model,
+        prompt=prompt,
+        values={"page_text": page_text},
+        schema=TabloCikti,
+        log_path=log_path,
+        prices=prices,
+        document_id=belge_id,
+        now=now,
+    )
+    rows = build_rows(table, belge_id=belge_id, sayfa=sayfa)
+    problems = [problem for row in rows for problem in row_problems(row, {sayfa: page_text})]
+    return PageExtraction(rows=rows, problems=problems)
