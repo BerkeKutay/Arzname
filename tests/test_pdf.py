@@ -3,7 +3,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from arzname.parse.pdf import ParsedDocument, parse_pdf, save_parsed_json
+from arzname.parse.pdf import ParsedDocument, parse_pdf, render_page_png, save_parsed_json
 
 
 def make_pdf(path: Path, page_texts: list[str]) -> Path:
@@ -53,3 +53,16 @@ def test_json_roundtrip(tmp_path: Path) -> None:
     out = save_parsed_json(parsed, tmp_path / "out" / "c.json")
     assert out.exists()
     assert ParsedDocument.model_validate_json(out.read_text(encoding="utf-8")) == parsed
+
+
+def test_render_page_png_gives_a_png_image(tmp_path: Path) -> None:
+    pdf = make_pdf(tmp_path / "d.pdf", ["Page one", "Page two"])
+    png = render_page_png(pdf, 2)
+    assert png.startswith(b"\x89PNG")
+
+
+@pytest.mark.parametrize("page", [0, 3])
+def test_render_page_png_rejects_pages_outside_the_document(tmp_path: Path, page: int) -> None:
+    pdf = make_pdf(tmp_path / "e.pdf", ["Page one", "Page two"])
+    with pytest.raises(ValueError):
+        render_page_png(pdf, page)

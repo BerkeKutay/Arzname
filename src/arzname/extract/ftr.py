@@ -1,0 +1,82 @@
+"""Read the forecast table of a price determination report (FTR) from a page image.
+
+The FTR is a scan: the PDF has no text layer and OCR garbles the numbers in tables. So
+a vision model reads the image and only copies what it sees (schemas/cikti.py). Python
+then builds the values and checks them (validate/ftr_checks.py).
+"""
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+from arzname.extract.gerceklesme import split_scale_and_unit
+from arzname.llm.client import LlmProvider, complete_structured
+from arzname.llm.log import ModelPrice
+from arzname.llm.prompts import load_prompt
+from arzname.schemas import Deger, FtrTahmini, Kaynak
+from arzname.schemas.cikti import FtrTablosuCikti
+from arzname.utils.numbers import parse_tr_number
+from arzname.validate.checks import Problem
+from arzname.validate.ftr_checks import ftr_page_problems
+
+
+def build_forecasts(table: FtrTablosuCikti, belge_id: str, sayfa: int) -> list[FtrTahmini]:
+    """One forecast for every row and year. Empty cells are skipped."""
+    scale, unit = split_scale_and_unit(table.birim_metni.strip("() "))
+    years = [int(text.strip()) for text in table.yillar]  # ValueError if not a number
+
+    forecasts = []
+    for row in table.satirlar:
+        if len(row.degerler) != len(years):
+            raise ValueError(
+                f"Row {row.kalem!r} has {len(row.degerler)} cells for {len(years)} years"
+            )
+        kaynak = Kaynak(belge_id=belge_id, sayfa=sayfa, alinti=row.alinti)
+        for year, cell in zip(years, row.degerler, strict=True):
+            if not cell.strip():
+                continue
+            number = parse_tr_number(cell)
+            if "%" in cell:
+                value = Deger(deger=number, birim="%", kaynak=kaynak)
+            else:
+                value = Deger(deger=number, olcek=scale, birim=unit, kaynak=kaynak)
+            forecasts.append(FtrTahmini(kalem=row.kalem, yil=year, deger=value))
+    return forecasts
+
+
+@dataclass(frozen=True)
+class FtrExtraction:
+    forecasts: list[FtrTahmini]
+    problems: list[Problem]  # empty means every automatic check passed
+
+
+def extract_ftr_page(
+    *,
+    provider: LlmProvider,
+    model: str,
+    image_png: bytes,
+    belge_id: str,
+    sayfa: int,
+    log_path: Path,
+    prices: Mapping[str, ModelPrice],
+    prompt_version: int = 1,
+    prompts_dir: Path = Path("prompts"),
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> FtrExtraction:
+    """Send the page image to the vision model, build the forecasts, check them."""
+    prompt = load_prompt("ftr_tahmin", prompt_version, prompts_dir)
+    table = complete_structured(
+        provider=provider,
+        model=model,
+        prompt=prompt,
+        values={},  # the page is the image, there is nothing to fill into the text
+        schema=FtrTablosuCikti,
+        log_path=log_path,
+        prices=prices,
+        document_id=belge_id,
+        images=[image_png],
+        now=now,
+    )
+    forecasts = build_forecasts(table, belge_id, sayfa)
+    return FtrExtraction(forecasts=forecasts, problems=ftr_page_problems(forecasts))

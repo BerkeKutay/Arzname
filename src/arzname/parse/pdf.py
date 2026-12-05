@@ -55,3 +55,13 @@ def save_parsed_json(parsed: ParsedDocument, out_path: Path) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(parsed.model_dump_json(indent=2), encoding="utf-8")
     return out_path
+
+
+def render_page_png(path: Path, page: int, dpi: int = 200) -> bytes:
+    """Draw one page (1-based) as a PNG image. Used for scanned pages that have no text."""
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    with pymupdf.open(path) as doc:
+        if not 1 <= page <= doc.page_count:
+            raise ValueError(f"Page {page} is outside the document (1 to {doc.page_count})")
+        return doc[page - 1].get_pixmap(dpi=dpi).tobytes("png")

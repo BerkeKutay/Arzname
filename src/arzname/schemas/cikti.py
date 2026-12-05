@@ -69,3 +69,18 @@ class KullanimSayfasiCikti(BaseModel):
     birim_metni: str  # currency of the table as written, e.g. "TL"
     satirlar: list[KullanimSatiriCikti]  # one per purpose, WITHOUT the total row
     toplam_satiri: KullanimSatiriCikti | None  # the total row, if there is one
+
+
+# --- FTR forecast table, read from a page IMAGE (scanned PDF) ------------------------------
+
+
+class FtrSatirCikti(BaseModel):
+    kalem: str = Field(min_length=1)  # row label as written, e.g. "Net Satışlar"
+    degerler: list[str]  # one cell per year, in column order, copied exactly: "81.680", "%34,4"
+    alinti: str = Field(min_length=1, max_length=200)  # the row's label and cells as read
+
+
+class FtrTablosuCikti(BaseModel):
+    birim_metni: str  # the unit of the table as written, e.g. "Bin EUR"
+    yillar: list[str]  # the year columns, e.g. ["2024", "2025", ..., "2033"]
+    satirlar: list[FtrSatirCikti]
