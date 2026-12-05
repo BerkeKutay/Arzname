@@ -13,6 +13,9 @@ class Gerceklesme(BaseModel):
     # The ratio the report states. Some rows (margins) have none. Our own ratio is
     # calculated in Python later; the validator compares the two (CLAUDE.md section 6).
     belge_orani: Deger | None = None
+    # The forecast for the whole year, when the table prints it next to the period columns.
+    # The cross-document check compares it with the FTR's yearly forecast.
+    yillik_tahmin: Deger | None = None
 
     @model_validator(mode="after")
     def _check_units(self) -> "Gerceklesme":
@@ -21,6 +24,13 @@ class Gerceklesme(BaseModel):
             raise ValueError("Forecast and actual must have the same unit")
         if self.tahmin.olcek != self.gerceklesen.olcek:
             raise ValueError("Forecast and actual must have the same scale")
+        if self.yillik_tahmin is not None and (
+            self.yillik_tahmin.birim != self.tahmin.birim
+            or self.yillik_tahmin.olcek != self.tahmin.olcek
+        ):
+            raise ValueError(
+                "The yearly forecast must have the same unit and scale as the forecast"
+            )
         if self.belge_orani is not None and self.belge_orani.birim != "%":
             raise ValueError("The stated ratio must be a percentage")
         return self

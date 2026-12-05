@@ -96,6 +96,8 @@ def row_problems(row: Gerceklesme, pages: dict[int, str]) -> list[Problem]:
     values = [row.tahmin, row.gerceklesen]
     if row.belge_orani is not None:
         values.append(row.belge_orani)
+    if row.yillik_tahmin is not None:
+        values.append(row.yillik_tahmin)
 
     for value in values:
         problems += value_problems(value, pages)

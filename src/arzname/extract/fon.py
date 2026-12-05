@@ -74,9 +74,9 @@ def build_income(gelir: GelirCikti, belge_id: str, sayfa: int) -> FonGeliri:
         return _amount(item.metin, gelir.birim_metni, kaynak)
 
     return FonGeliri(
-        brut=make(gelir.brut),
+        brut=make(gelir.brut) if gelir.brut else None,
         tahmini_masraf=make(gelir.tahmini_masraf) if gelir.tahmini_masraf else None,
-        gerceklesen_masraf=make(gelir.gerceklesen_masraf),
+        gerceklesen_masraf=make(gelir.gerceklesen_masraf) if gelir.gerceklesen_masraf else None,
         net=make(gelir.net),
     )
 
@@ -96,7 +96,7 @@ def _usage_row(
         pay=share,
         toplam=_amount(item.toplam, unit_text, kaynak),
         kullanilan=_amount(item.kullanilan, unit_text, kaynak),
-        kalan=_amount(item.kalan, unit_text, kaynak),
+        kalan=_amount(item.kalan, unit_text, kaynak) if item.kalan and item.kalan.strip() else None,
     )
 
 
@@ -162,7 +162,7 @@ def extract_plan_page(
     sayfa: int,
     log_path: Path,
     prices: Mapping[str, ModelPrice],
-    prompt_version: int = 1,
+    prompt_version: int = 2,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> PlanExtraction:
@@ -196,7 +196,7 @@ def extract_usage_page(
     log_path: Path,
     prices: Mapping[str, ModelPrice],
     income: FonGeliri | None = None,
-    prompt_version: int = 1,
+    prompt_version: int = 2,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> UsageExtraction:

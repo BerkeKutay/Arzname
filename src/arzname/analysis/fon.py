@@ -27,7 +27,7 @@ class FonKarsilastirma:
     aralikta: bool
     toplam: Decimal
     kullanilan: Decimal
-    kalan: Decimal
+    kalan: Decimal | None  # None when the report has no such column
     birim_metni: str  # e.g. "TL"
 
 
@@ -93,7 +93,7 @@ def compare_fund(
                 aralikta=low <= share <= high,
                 toplam=row.toplam.deger,
                 kullanilan=row.kullanilan.deger,
-                kalan=row.kalan.deger,
+                kalan=row.kalan.deger if row.kalan else None,
                 birim_metni=f"{scale}{row.toplam.birim}",
             )
         )
@@ -120,8 +120,9 @@ def describe_fund(item: FonKarsilastirma) -> str:
     share = tr(item.pay.quantize(_ONE_PLACE, rounding=ROUND_HALF_UP))
     position = "içinde" if item.aralikta else "dışında"
     unit = item.birim_metni
+    remaining = f", kalan {tr_amount(item.kalan)} {unit}" if item.kalan is not None else ""
     return (
         f"{item.amac}: planlanan pay {plan}, hesaplanan pay %{share} "
         f"({tr_amount(item.toplam)} {unit}); planlanan aralığın {position}; "
-        f"kullanılan {tr_amount(item.kullanilan)} {unit}, kalan {tr_amount(item.kalan)} {unit}."
+        f"kullanılan {tr_amount(item.kullanilan)} {unit}{remaining}."
     )

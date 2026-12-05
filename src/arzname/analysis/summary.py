@@ -63,14 +63,20 @@ def _ftr_section(data: IpoData) -> list[str]:
     if not data.ftr:
         return [NO_DATA]
     years = sorted({f.yil for f in data.ftr})
-    rows: dict[str, dict[int, FtrTahmini]] = {}
+    # Items arrive row by row. A repeated label (reports print "Yıllık Büyüme" under several
+    # rows) starts a new row as soon as a year repeats; rows must never merge silently.
+    rows: list[tuple[str, dict[int, FtrTahmini]]] = []
     for item in data.ftr:
-        rows.setdefault(_label(item), {})[item.yil] = item
+        label = _label(item)
+        if rows and rows[-1][0] == label and item.yil not in rows[-1][1]:
+            rows[-1][1][item.yil] = item
+        else:
+            rows.append((label, {item.yil: item}))
     lines = [
         "| Kalem | " + " | ".join(str(y) for y in years) + " | Kaynak |",
         "| --- |" + " ---: |" * len(years) + " --- |",
     ]
-    for label, by_year in rows.items():
+    for label, by_year in rows:
         cells = [_cell(by_year[y].deger) if y in by_year else "-" for y in years]
         source = _source(next(iter(by_year.values())).deger.kaynak, data.belge_adlari)
         lines.append(f"| {label} | " + " | ".join(cells) + f" | {source} |")
@@ -92,11 +98,13 @@ def _fund_section(data: IpoData) -> tuple[list[str], list[Problem]]:
     names = data.belge_adlari
     income = data.gelir
     unit = income.net.birim
-    lines = [
-        f"- Gelir: brüt {tr_amount(income.brut.deger)} {unit}, gerçekleşen masraf "
-        f"{tr_amount(income.gerceklesen_masraf.deger)} {unit}, net {tr_amount(income.net.deger)} "
-        f"{unit} ({_source(income.net.kaynak, names)})"
-    ]
+    parts = []
+    if income.brut is not None:
+        parts.append(f"brüt {tr_amount(income.brut.deger)} {unit}")
+    if income.gerceklesen_masraf is not None:
+        parts.append(f"gerçekleşen masraf {tr_amount(income.gerceklesen_masraf.deger)} {unit}")
+    parts.append(f"net {tr_amount(income.net.deger)} {unit}")
+    lines = [f"- Gelir: {', '.join(parts)} ({_source(income.net.kaynak, names)})"]
     result = compare_fund(data.planlar, data.kullanim, income)
     by_name = {r.amac: r for r in data.kullanim}
     for item in result.items:

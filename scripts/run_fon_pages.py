@@ -54,9 +54,10 @@ def main() -> None:
     if plan.income:
         i = plan.income
         print(
-            f"  income: gross {i.brut.deger}, estimated costs "
+            f"  income: gross {i.brut.deger if i.brut else None}, estimated costs "
             f"{i.tahmini_masraf.deger if i.tahmini_masraf else None}, "
-            f"actual costs {i.gerceklesen_masraf.deger}, net {i.net.deger} {i.net.birim}"
+            f"actual costs {i.gerceklesen_masraf.deger if i.gerceklesen_masraf else None}, "
+            f"net {i.net.deger} {i.net.birim}"
         )
     print(f"  problems: {len(plan.problems)}")
     for problem in plan.problems:
@@ -73,12 +74,12 @@ def main() -> None:
         share = row.pay.deger if row.pay else None
         print(
             f"  {row.amac} (share {share}%): total {row.toplam.deger}, "
-            f"used {row.kullanilan.deger}, remaining {row.kalan.deger}"
+            f"used {row.kullanilan.deger}, remaining {row.kalan.deger if row.kalan else None}"
         )
     if usage.total:
         print(
             f"  TOTAL: {usage.total.toplam.deger} / {usage.total.kullanilan.deger} "
-            f"/ {usage.total.kalan.deger}"
+            f"/ {usage.total.kalan.deger if usage.total.kalan else None}"
         )
     print(f"  problems: {len(usage.problems)}")
     for problem in usage.problems:

@@ -21,10 +21,15 @@ from arzname.validate.checks import Problem
 from arzname.validate.ftr_checks import ftr_page_problems
 
 
+def _year(text: str) -> int:
+    """ "2026" and "2026P" (P = projection, as A1 Capital writes it) both give 2026."""
+    return int(text.strip().rstrip("Pp"))
+
+
 def build_forecasts(table: FtrTablosuCikti, belge_id: str, sayfa: int) -> list[FtrTahmini]:
     """One forecast for every row and year. Empty cells are skipped."""
     scale, unit = split_scale_and_unit(table.birim_metni.strip("() "))
-    years = [int(text.strip()) for text in table.yillar]  # ValueError if not a number
+    years = [_year(text) for text in table.yillar]  # ValueError if not a year
 
     forecasts = []
     for row in table.satirlar:

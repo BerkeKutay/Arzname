@@ -142,6 +142,7 @@ def test_single_value_plan_has_no_upper_end() -> None:
 
 def test_income_amounts_are_read_in_tl() -> None:
     income = build_income(PLAN_PAGE.gelir, belge_id=DOC, sayfa=3)  # type: ignore[arg-type]
+    assert income.brut is not None
     assert income.brut.deger == Decimal("1344000000")
     assert income.net.deger == Decimal("1301664000.00")
     assert income.tahmini_masraf is not None
@@ -180,6 +181,7 @@ def test_usage_row_has_amounts_share_and_sources() -> None:
     rows, total = build_usage_rows(USAGE_PAGE, belge_id=DOC, sayfa=4)
     [row] = rows
     assert row.toplam.deger == Decimal("715915200.00")
+    assert row.kalan is not None
     assert row.kalan.deger == Decimal("0")
     assert row.pay is not None
     assert row.pay.deger == Decimal("55")
@@ -205,3 +207,39 @@ def test_usage_without_total_row_and_without_share() -> None:
     assert result.pay is None
     assert total is None
     assert result.toplam.birim == "TL"  # the brackets around the unit are ignored
+
+
+# --- reports with fewer columns (Ekinciler: no "remaining" column, income with only a net) ---
+
+
+def test_usage_row_without_a_remaining_column_is_built() -> None:
+    page = KullanimSayfasiCikti(
+        birim_metni="TL",
+        satirlar=[
+            KullanimSatiriCikti(
+                amac="Yenilenebilir Enerji Yatırımları",
+                pay="25",
+                toplam="429.136.548,25",
+                kullanilan="429.136.548,25",
+                kalan=None,
+                alinti="Yenilenebilir Enerji Yatırımları 25 429.136.548,25 429.136.548,25",
+            )
+        ],
+        toplam_satiri=None,
+    )
+    [row], _ = build_usage_rows(page, DOC, 6)
+    assert row.kalan is None
+    assert row.kullanilan.deger == Decimal("429136548.25")
+
+
+def test_income_with_only_a_net_amount_is_built() -> None:
+    gelir = GelirCikti(
+        birim_metni="TL",
+        brut=None,
+        tahmini_masraf=None,
+        gerceklesen_masraf=None,
+        net=DegerCikti(metin="1.716.546.193,00", alinti="toplam 1.716.546.193,00 TL net gelir"),
+    )
+    income = build_income(gelir, DOC, 6)
+    assert income.brut is None and income.gerceklesen_masraf is None
+    assert income.net.deger == Decimal("1716546193.00")

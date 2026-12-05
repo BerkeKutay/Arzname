@@ -63,6 +63,10 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 
 ## Second IPO (Ekinciler / EKDMR) — 2026-12-05
 - [x] Realization report works on a second layout after: unit aliases ("Bin ABD Doları"), skipping rows without a forecast cell, prompt v3 (default).
-- [ ] Fund report: new schema needed (single percent, planned and used amount, no remaining). Ask Berke.
-- [ ] Cross-check: add explicit annual-forecast field instead of parsing the quote. Ask Berke (schema change).
+- [x] Fund report: `kalan`, `brut`, `gerceklesen_masraf` are now optional; prompts fon_plan.v2 and fon_kullanim.v2 (Berke approved). Ekinciler Nov: 4 purposes, 0 problems.
+- [x] Cross-check: explicit `yillik_tahmin` field (realization prompt v4); the quote parsing stays only as a fallback for old extractions.
+- [x] EKDMR FTR found (Berke gave the id: notification 1603869, attachment 4028328c9d7b22d2019e0b0fece55587, scanned, 72 pages, A1 Capital, 09.05.2026; the prospectus notification is 1603859). Finder picks page 59 alone; vision read 334 values, 0 problems; 3 items equal across FTR and realization.
+- [ ] FTR rows that are not money are labelled with the table unit (e.g. "Ort. Ödeme Süresi (Gün)" shows "bin USD", ratios without a % sign). The summary table hides this, but it is wrong data. Needs a unit rule per row (days, ratio).
+- [ ] `ftr_vs_realization` keys by (label, year): repeated labels in an FTR could collide (first/last wins). Fixed for growth check and summary table only.
+- [ ] Rebuild data/summaries/ekdmr.md after the summary-table fix (needs 4 free-tier LLM calls).
 - [ ] Find the A1 Capital FTR notification id for EKDMR (search did not show it; KAP company page is JavaScript).

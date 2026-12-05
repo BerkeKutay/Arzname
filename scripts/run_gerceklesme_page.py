@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("parsed_json", type=Path)
     parser.add_argument("page", type=int, help="1-based PDF page number")
-    parser.add_argument("--prompt-version", type=int, default=3)
+    parser.add_argument("--prompt-version", type=int, default=4)
     parser.add_argument("--model", help="model name; default is LLM_MODEL_EXTRACT from .env")
     args = parser.parse_args()
 

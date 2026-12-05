@@ -32,6 +32,8 @@ def split_scale_and_unit(text: str) -> tuple[Olcek, Birim]:
 
     # Turkish capital dotted I ("BİN") must become a plain "i" before lower-casing.
     first = tokens[0].replace("İ", "i").lower()
+    if first == "000":  # financial tables write "(000 TL)" for thousands
+        first = "bin"
     if first in _SCALES:
         scale, rest = first, tokens[1:]
     else:
@@ -59,12 +61,16 @@ def _make_row(row: SatirCikti, table: TabloCikti, belge_id: str, sayfa: int) -> 
     stated_ratio = None
     if row.oran is not None and row.oran.strip():
         stated_ratio = _make_value(row.oran, table, kaynak)
+    yearly = None
+    if row.yillik_tahmin is not None and row.yillik_tahmin.strip():
+        yearly = _make_value(row.yillik_tahmin, table, kaynak)
     return Gerceklesme(
         kalem=row.kalem,
         donem=table.donem,
         tahmin=_make_value(row.tahmin, table, kaynak),
         gerceklesen=_make_value(row.gerceklesen, table, kaynak),
         belge_orani=stated_ratio,
+        yillik_tahmin=yearly,
     )
 
 
@@ -91,7 +97,7 @@ def extract_page(
     sayfa: int,
     log_path: Path,
     prices: Mapping[str, ModelPrice],
-    prompt_version: int = 3,
+    prompt_version: int = 4,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> PageExtraction:

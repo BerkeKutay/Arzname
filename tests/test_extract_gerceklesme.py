@@ -159,3 +159,19 @@ def test_a_row_without_a_forecast_cell_is_left_out_not_invented() -> None:
     )
     rows = build_rows(make_table(NET_SALES, no_forecast), DOC, 6)
     assert [r.kalem for r in rows] == ["Net Satışlar"]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"), [("000 ABD Doları", ("bin", "USD")), ("000 TL", ("bin", "TL"))]
+)
+def test_000_is_a_thousands_marker(text: str, expected: tuple[str, str]) -> None:
+    assert split_scale_and_unit(text) == expected
+
+
+def test_yearly_forecast_cell_becomes_a_value_with_the_same_unit_and_source() -> None:
+    row = NET_SALES.model_copy(update={"yillik_tahmin": "125.438"})
+    [result] = build_rows(make_table(row), belge_id=DOC, sayfa=6)
+    assert result.yillik_tahmin is not None
+    assert result.yillik_tahmin.deger == Decimal("125438")
+    assert (result.yillik_tahmin.olcek, result.yillik_tahmin.birim) == ("bin", "EUR")
+    assert result.yillik_tahmin.kaynak.alinti == NET_SALES.alinti

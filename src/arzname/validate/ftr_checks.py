@@ -29,8 +29,27 @@ def _series(forecasts: list[FtrTahmini], key: str) -> dict[int, Decimal]:
     return {f.yil: f.deger.deger for f in forecasts if label_key(f.kalem) == key}
 
 
+def _growth_row_under_sales(forecasts: list[FtrTahmini]) -> dict[int, Decimal]:
+    """The first "Yıllık Büyüme" row after the sales row (rows come in table order).
+
+    Some reports repeat this label under expenses or FAVÖK; those belong to other rows.
+    """
+    seen_sales, row_label = False, None
+    stated: dict[int, Decimal] = {}
+    for f in forecasts:
+        key = label_key(f.kalem)
+        if key == SALES:
+            seen_sales = True
+        elif seen_sales and key == GROWTH and row_label in (None, f.kalem):
+            row_label = f.kalem
+            stated[f.yil] = f.deger.deger
+        elif row_label is not None:
+            break  # the growth row ended
+    return stated
+
+
 def _growth_problems(forecasts: list[FtrTahmini]) -> list[Problem]:
-    sales, stated = _series(forecasts, SALES), _series(forecasts, GROWTH)
+    sales, stated = _series(forecasts, SALES), _growth_row_under_sales(forecasts)
     problems = []
     for year, printed in sorted(stated.items()):
         before, now = sales.get(year - 1), sales.get(year)

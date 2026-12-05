@@ -170,3 +170,28 @@ def test_page_image_is_sent_and_result_is_checked(tmp_path: Path) -> None:
 def test_the_ftr_prompt_has_no_markers_and_renders() -> None:
     prompt = load_prompt("ftr_tahmin", 1, ROOT / "prompts")
     assert render(prompt.text, {}) == prompt.text
+
+
+def test_year_labels_with_a_projection_suffix_are_read() -> None:
+    # A1 Capital writes 2026P for projected years.
+    forecasts = build_forecasts(table(("Vergi", ["5", "6"]), years=["2025", "2026P"]), DOC, PAGE)
+    assert sorted(f.yil for f in forecasts) == [2025, 2026]
+
+
+def test_unit_line_with_000_means_thousands() -> None:
+    t = table(("Vergi", ["5"]), years=["2026"]).model_copy(
+        update={"birim_metni": "(000 ABD Doları)"}
+    )
+    [forecast] = build_forecasts(t, DOC, PAGE)
+    assert (forecast.deger.olcek, forecast.deger.birim) == ("bin", "USD")
+
+
+def test_growth_check_uses_the_growth_row_under_sales_not_a_later_one() -> None:
+    # Some reports repeat the label "Yıllık Büyüme" under expenses and under FAVÖK.
+    t = table(
+        ("Net Satışlar", ["100", "110", "121"]),
+        ("Yıllık Büyüme", ["%0,0", "%10,0", "%10,0"]),
+        ("FAVÖK", ["10", "20", "40"]),
+        ("Yıllık Büyüme", ["%0,0", "%100,0", "%100,0"]),
+    )
+    assert ftr_page_problems(build_forecasts(t, DOC, PAGE)) == []

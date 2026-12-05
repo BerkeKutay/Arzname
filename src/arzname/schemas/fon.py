@@ -24,16 +24,17 @@ class FonKullanimPlani(BaseModel):
 class FonGeliri(BaseModel):
     """The money the IPO brought in, in the report's words."""
 
-    brut: Deger  # gross cash inflow
+    # Only the net amount is always stated; some reports give no gross or no costs.
+    brut: Deger | None = None  # gross cash inflow
     tahmini_masraf: Deger | None = None  # costs estimated in the prospectus
-    gerceklesen_masraf: Deger  # costs that really happened
+    gerceklesen_masraf: Deger | None = None  # costs that really happened
     net: Deger  # net funds after costs
 
     @model_validator(mode="after")
     def _same_unit(self) -> "FonGeliri":
-        values = [self.brut, self.gerceklesen_masraf, self.net]
-        if self.tahmini_masraf is not None:
-            values.append(self.tahmini_masraf)
+        values = [
+            v for v in (self.brut, self.tahmini_masraf, self.gerceklesen_masraf) if v is not None
+        ] + [self.net]
         if len({(v.birim, v.olcek) for v in values}) != 1:
             raise ValueError("All amounts of the income must have the same unit and scale")
         return self
@@ -46,11 +47,11 @@ class FonKullanimDurumu(BaseModel):
     pay: Deger | None = None  # share written in the row label, e.g. %55
     toplam: Deger
     kullanilan: Deger
-    kalan: Deger
+    kalan: Deger | None = None  # some reports have no "remaining" column
 
     @model_validator(mode="after")
     def _check_units(self) -> "FonKullanimDurumu":
-        amounts = [self.toplam, self.kullanilan, self.kalan]
+        amounts = [v for v in (self.toplam, self.kullanilan, self.kalan) if v is not None]
         if len({(v.birim, v.olcek) for v in amounts}) != 1:
             raise ValueError("Total, used and remaining must have the same unit and scale")
         if self.pay is not None and self.pay.birim != "%":

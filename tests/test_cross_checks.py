@@ -97,3 +97,15 @@ def test_negative_annual_value_in_the_quote_is_read() -> None:
     )
     assert result.problems == []
     assert result.matched == ["Satışların Maliyeti 2026"]
+
+
+def test_explicit_yearly_forecast_is_used_instead_of_the_quote() -> None:
+    # Annual column LAST (Ekinciler layout): the first number after the label is the period
+    # forecast, so reading the quote would be wrong. The explicit field fixes that.
+    quote = "Net Satışlar 286.400 265.210 92,6% 572.801"
+    row = realization("Net Satışlar", quote, "01.01.2026-30.06.2026").model_copy(
+        update={"yillik_tahmin": value("572801", doc=REAL_DOC, quote=quote)}
+    )
+    result = ftr_vs_realization([forecast("Net Satışlar", 2026, "572801")], [row])
+    assert result.problems == []
+    assert result.matched == ["Net Satışlar 2026"]

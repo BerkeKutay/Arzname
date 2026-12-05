@@ -59,3 +59,15 @@ The A1 Capital FTR itself was NOT found by search yet.
 | Realization report (page 4 of both) | Different layout (6-month forecast, ratio, annual forecast; "Bin ABD Doları"; no "(T)/(G)"). Prompt v2 and the unit parser failed at first (`Cannot read scale and unit`, then empty forecast cells for margin rows). After unit aliases, rows without a forecast cell skipped in code and prompt v3 (column chosen by period): Aug 3 rows, Nov 3 rows, 0 problems, printed ratios match ours. HRKET unchanged with v3 (7 rows, 0 problems). |
 | Fund report | Does NOT fit our schemas: one table (purpose, %, planned amount, used amount), single percents (no ranges), no remaining column, income sentence has only net. Needs a schema decision. |
 | Cross-check FTR vs realization | The "first number after the label is the annual forecast" rule is wrong for this layout (annual forecast is the LAST column). Needs an explicit `yillik_tahmin` field instead of reading the quote. |
+
+### Update (same day): FTR of the second IPO, and the schema changes
+
+| Problem | What happened | Fix |
+| --- | --- | --- |
+| Unit line `(000 ABD Doları)` | `Cannot read scale and unit` | "000" counts as thousands. |
+| Year labels `2026P` | `int("2026P")` fails | strip the P suffix. |
+| Repeated label "Yıllık Büyüme" (3 times in this table) | The growth check used the LAST row (FAVÖK growth) and reported 7 false mismatches; the summary table merged rows and showed FAVÖK growth under "Yıllık Büyüme" | Growth check uses the first growth row under the sales row; summary table starts a new row when a year repeats. Lesson: a dict keyed by label hides data silently. |
+| Fund report with fewer columns | Did not fit the schema | Optional `kalan`, `brut`, `gerceklesen_masraf`; prompts v2. |
+| Annual forecast in the LAST column | "First number after the label" gave the wrong number | Explicit `yillik_tahmin`, prompt v4. |
+
+Result: EKDMR summary builds with all four documents `dogrulandi` on the first attempt; HRKET unchanged (FTR still `elle_bakilacak` for its own two growth inconsistencies).

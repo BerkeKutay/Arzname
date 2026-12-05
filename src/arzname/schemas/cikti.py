@@ -15,6 +15,8 @@ class SatirCikti(BaseModel):
     tahmin: str  # forecast cell, copied exactly: "31.360", "-17.564" or "44,0%"
     gerceklesen: str  # actual cell, copied exactly
     oran: str | None  # the realization ratio cell ("101%"), or None if the row has none
+    # The forecast for the whole year, if the table prints it next to the period columns.
+    yillik_tahmin: str | None = None
     alinti: str = Field(min_length=1, max_length=200)  # the row's text from the page
 
 
@@ -45,9 +47,9 @@ class GelirCikti(BaseModel):
     """The money the IPO brought in (sentences of the report, not a table)."""
 
     birim_metni: str  # currency as written, e.g. "TL"
-    brut: DegerCikti  # gross cash inflow
+    brut: DegerCikti | None  # gross cash inflow, if the page says
     tahmini_masraf: DegerCikti | None  # costs estimated in the prospectus, if the page says
-    gerceklesen_masraf: DegerCikti  # costs that really happened
+    gerceklesen_masraf: DegerCikti | None  # costs that really happened, if the page says
     net: DegerCikti  # net funds after costs
 
 
@@ -61,7 +63,7 @@ class KullanimSatiriCikti(BaseModel):
     pay: str | None  # share written in the label, e.g. "%55", or None
     toplam: str  # total amount cell
     kullanilan: str  # used amount cell
-    kalan: str  # remaining amount cell
+    kalan: str | None  # remaining amount cell, or None if the table has no such column
     alinti: str = Field(min_length=1, max_length=200)
 
 

@@ -118,3 +118,21 @@ def test_the_summary_passes_the_advice_language_scan() -> None:
 def test_a_missing_part_is_stated_not_hidden() -> None:
     text = build_summary(data(gerceklesme=[]))
     assert "Bu belge türünden veri yok." in text
+
+
+def test_rows_with_the_same_label_stay_separate_rows() -> None:
+    # Reports repeat labels such as "Yıllık Büyüme" under several rows; they must not merge.
+    ftr = [
+        FtrTahmini(kalem="Net Satışlar", yil=2025, deger=d("100")),
+        FtrTahmini(kalem="Net Satışlar", yil=2026, deger=d("110")),
+        FtrTahmini(kalem="Yıllık Büyüme", yil=2025, deger=d("1.5", "%", "bir")),
+        FtrTahmini(kalem="Yıllık Büyüme", yil=2026, deger=d("10", "%", "bir")),
+        FtrTahmini(kalem="FAVÖK", yil=2025, deger=d("5")),
+        FtrTahmini(kalem="FAVÖK", yil=2026, deger=d("9")),
+        FtrTahmini(kalem="Yıllık Büyüme", yil=2025, deger=d("7", "%", "bir")),
+        FtrTahmini(kalem="Yıllık Büyüme", yil=2026, deger=d("80", "%", "bir")),
+    ]
+    text = build_summary(data(ftr=ftr))
+    growth_rows = [line for line in text.splitlines() if line.startswith("| Yıllık Büyüme")]
+    assert len(growth_rows) == 2
+    assert "%10" in growth_rows[0] and "%80" in growth_rows[1]

@@ -84,4 +84,4 @@ def test_both_calls_are_logged_with_their_prompt_files(tmp_path: Path) -> None:
         **common(tmp_path),  # type: ignore[arg-type]
     )
     files = [r.prompt_file for r in read_calls(tmp_path / "log.jsonl")]
-    assert files == ["fon_plan.v1.md", "fon_kullanim.v1.md"]
+    assert files == ["fon_plan.v2.md", "fon_kullanim.v2.md"]

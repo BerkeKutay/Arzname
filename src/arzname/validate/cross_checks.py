@@ -26,10 +26,13 @@ class CrossResult:
 
 
 def _annual_forecast(row: Gerceklesme) -> tuple[Decimal, bool] | None:
-    """The first number after the row label in the quote is the annual forecast column.
+    """The yearly forecast of a realization row: the explicit field, else read from the quote.
 
     Returns (number, is_percent), or None when the quote does not show it.
     """
+    if row.yillik_tahmin is not None:
+        return row.yillik_tahmin.deger, row.yillik_tahmin.birim == "%"
+    # Older extractions have no explicit field: fall back to the first number after the label.
     quote = row.tahmin.kaynak.alinti
     start = quote.find(row.kalem)
     if start < 0:

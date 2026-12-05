@@ -20,6 +20,8 @@ def income_problems(income: FonGeliri, pages: dict[int, str]) -> list[Problem]:
         if value is not None:
             problems += value_problems(value, pages)
 
+    if income.brut is None or income.gerceklesen_masraf is None:
+        return problems  # nothing to subtract: the report states only some of the amounts
     calculated = income.brut.base_value() - income.gerceklesen_masraf.base_value()
     if calculated != income.net.base_value():
         problems.append(
@@ -64,7 +66,10 @@ def plan_page_problems(
 
 def _row_problems(row: FonKullanimDurumu, net: FonGeliri | None) -> list[Problem]:
     problems: list[Problem] = []
-    if row.kullanilan.base_value() + row.kalan.base_value() != row.toplam.base_value():
+    if (
+        row.kalan is not None
+        and row.kullanilan.base_value() + row.kalan.base_value() != row.toplam.base_value()
+    ):
         problems.append(
             Problem(
                 "used_plus_remaining_mismatch",
@@ -102,6 +107,8 @@ def usage_page_problems(
 
     if total is not None:
         for name in ("toplam", "kullanilan", "kalan"):
+            if getattr(total, name) is None or any(getattr(r, name) is None for r in rows):
+                continue  # this column does not exist in the report
             summed = sum((getattr(r, name).base_value() for r in rows), Decimal(0))
             if summed != getattr(total, name).base_value():
                 problems.append(
