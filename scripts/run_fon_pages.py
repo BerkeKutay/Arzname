@@ -87,8 +87,8 @@ def main() -> None:
     if plan.income:
         comparison = compare_fund(plan.plans, usage.rows, plan.income)
         print("PLAN VS USAGE")
-        for item in comparison.items:
-            line = describe_fund(item)
+        for entry in comparison.items:
+            line = describe_fund(entry)
             print(f"  {line}")
             for problem in advice_language_problems(line):
                 print(f"    [{problem.code}] {problem.message}")
