@@ -39,3 +39,11 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 - [ ] Compare on HRKET FTR: Tesseract alone vs vision LLM (Haiku vs Sonnet, maybe Gemini free tier): number accuracy, cost, time. Ask before any run over 1 USD.
 - [ ] Remember: the prospectus attachment is only part 1 (51 pages), the FTR is 56 pages.
 
+
+### OCR progress (2026-12-05)
+- [x] Tesseract installed with brew; the Turkish model (`tur.traineddata`, tessdata_fast, 4 MB) is in `data/tessdata/` (git-ignored). Download it again from https://github.com/tesseract-ocr/tessdata_fast if it is missing.
+- [x] OCR of all 56 FTR pages is cached in `data/ocr/ftr/page_NNN.txt` (about 1 minute, free).
+- [x] Compare Tesseract alone with the vision model on the FTR forecast table: see `notes/hatalar.md` (vision wins clearly).
+- [ ] Turn the OCR step into code (`parse/ocr.py`) and a page finder that picks the forecast table page by keywords, so we do not choose page 41 by hand.
+- [ ] Other FTR tables: revenue projection (pages 42 and 43), valuation summary and weights, discount rate. Needs new schemas.
+- [ ] Cross-document check in code: FTR 2026 forecast must equal the annual forecast column of the realization report.

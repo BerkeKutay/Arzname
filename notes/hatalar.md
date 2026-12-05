@@ -36,3 +36,14 @@ Hand check of v2 against the page: all 14 forecast/actual numbers and all 5 stat
 - Found while writing the checks (not by the LLM): our number matcher read "(%55)" as the unparsable token "55)" and the range "%20-25" as 20 and -25. Fixed with tests before the real run.
 - Watch out: in the real page 3 a line break splits "1.301.664.000,00-" and "TL", so a quote with "-TL" does not match the page text. The prompt asks to copy exactly as printed; this worked this time, but it is a weak spot.
 - Only prompt v1 was needed this time because the lessons of the first prompt were already in it (contiguous quotes, numbers without currency text).
+
+## 2026-12-05 - HRKET FTR (scanned, 56 pages), PDF page 41, vision model
+
+| Method | Result |
+| --- | --- |
+| Tesseract OCR (Turkish, 300 dpi) | Garbage numbers in the table, for example FAVÖK row `33.045 | «2.522 | soz | ses2a | 6a747 | zosos`. Text pages are readable but "%" is often read as a digit ("%96,24" became "9623,24"). |
+| Vision model (gemini-3.5-flash-lite, prompt ftr_tahmin.v1, 200 dpi image) | 130 of 130 values equal to the gold file, 0 wrong, 0 missing (1,689 input and 2,716 output tokens, 7.2 s, free tier). |
+
+- The gold file `eval/gold/ftr_hrket_p41.json` is my own reading of the page image (zoom-checked), so it is not fully independent of the model. Independent support: FTR 2026 net sales 125.438, FVÖK 39.342 and FAVÖK 50.471 are exactly the annual forecast numbers in the realization report (a different document with a text layer), and 50.471 / 125.438 = 40.24%, the margin that report prints.
+- **A real inconsistency in the document:** the printed yearly growth for 2029 (%10,2) and 2030 (%10,1) does not match the sales (181.310 / 164.310 = 10.35%, 199.246 / 181.310 = 9.89%). I zoomed into the image to make sure it is not a misreading. All other 7 growth values and all 20 margin values agree with the sales within 0.1 point. Our checker reports exactly these two.
+- The quote of a value read from an image cannot be searched in text (the page has none). For scans we check that the numbers agree with each other instead (growth, margins, consecutive years). The weakness: a wrong number that still fits all these checks is not found. A second model run or a human check of the important cells is the answer later.

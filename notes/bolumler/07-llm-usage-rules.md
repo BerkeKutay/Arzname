@@ -22,3 +22,6 @@ Log every call (model, prompt version, tokens, cost, time, document id). Prompts
 - First real run (2026-12-05): `gemini-3.5-flash-lite`, one page, 1,415 input and 656 output tokens, 3.7 s, $0 on the free tier.
 - Prompt v1 gave 19 validator problems with correct numbers: the model shortened each quote by skipping the annual column. Prompt v2 (copy the whole row, every column) gave 7 rows and 0 problems. Lesson: the validator finds prompt problems that a quick look at the numbers does not. A new prompt is a new file, so old logs stay true.
 
+- Providers can now receive page images (`images=[png bytes]`); Gemini gets them as image parts before the instructions. Scanned pages go through this path (`extract/ftr.py`, `prompts/ftr_tahmin.v1.md`, the page rendered at 200 dpi by `parse/pdf.py: render_page_png`).
+- OCR plan result (option 3): Tesseract is only good for FINDING pages (keywords such as FAVÖK, Bin EUR, a row of years), not for reading numbers. The vision model reads the numbers.
+- Retry: `RetryingProvider` retries 503, 429 and timeouts (2 s, 4 s). Other errors are not retried.
