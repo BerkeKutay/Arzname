@@ -16,10 +16,9 @@ from arzname.utils.numbers import parse_tr_number
 RATIO_TOLERANCE = Decimal(1)
 
 # A number as written in a Turkish report: 31.767, -70.254, 40,24, (1.889.100.268), 101
-_NUMBER_IN_TEXT = re.compile(
-    r"\(?-?\d{1,3}(?:\.\d{3})+(?:,\d+)?\)?|\(?-?\d+(?:,\d+)?\)?",
-    re.ASCII,
-)
+_CORE = r"(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?"
+# A "-" right after a digit or "%" is a range dash ("%20-25"), not a minus sign.
+_NUMBER_IN_TEXT = re.compile(rf"\({_CORE}\)|(?:(?<![\d%])-)?{_CORE}", re.ASCII)
 
 
 @dataclass(frozen=True)
@@ -80,6 +79,14 @@ def ratio_matches(row: Gerceklesme) -> list[Problem]:
     ]
 
 
+def value_problems(value: Deger, pages: dict[int, str]) -> list[Problem]:
+    """Source checks for one value: its page exists, the quote is there, the number is in it."""
+    page_text = pages.get(value.kaynak.sayfa)
+    if page_text is None:
+        return [Problem("page_missing", f"No text for page {value.kaynak.sayfa}")]
+    return quote_on_page(value.kaynak, page_text) + number_in_quote(value)
+
+
 def row_problems(row: Gerceklesme, pages: dict[int, str]) -> list[Problem]:
     """Run every check on one row. `pages` maps a 1-based page number to its text."""
     problems: list[Problem] = []
@@ -88,12 +95,7 @@ def row_problems(row: Gerceklesme, pages: dict[int, str]) -> list[Problem]:
         values.append(row.belge_orani)
 
     for value in values:
-        page_text = pages.get(value.kaynak.sayfa)
-        if page_text is None:
-            problems.append(Problem("page_missing", f"No text for page {value.kaynak.sayfa}"))
-            continue
-        problems += quote_on_page(value.kaynak, page_text)
-        problems += number_in_quote(value)
+        problems += value_problems(value, pages)
 
     problems += ratio_matches(row)
     return problems

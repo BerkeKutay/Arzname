@@ -130,3 +130,19 @@ def test_row_pointing_to_a_page_we_do_not_have_is_a_problem() -> None:
     row = make_row("31360", "31767", "101", "Net Satışlar 31.360 31.767 101%")
     codes = [p.code for p in row_problems(row, {1: "other page"})]
     assert "page_missing" in codes
+
+
+def test_share_in_parentheses_is_found_in_the_quote() -> None:
+    assert number_in_quote(percent("55", "Makine, ekipman (%55) 715.915.200,00")) == []
+
+
+def test_second_number_of_a_range_is_not_read_as_negative() -> None:
+    quote = "Finansal borçluluğun azaltılması %20-25"
+    assert number_in_quote(percent("20", quote)) == []
+    assert number_in_quote(percent("25", quote)) == []
+
+
+def test_a_real_minus_sign_still_counts() -> None:
+    quote = "Satışların Maliyeti -70.254 -17.564"
+    assert number_in_quote(eur("70254", quote)) != []  # the sign matters
+    assert number_in_quote(eur("-70254", quote)) == []
