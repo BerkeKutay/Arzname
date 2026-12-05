@@ -23,3 +23,49 @@ class TabloCikti(BaseModel):
     kosul: str | None  # qualifier of the table, e.g. "TMS 29 etkisi hariç"
     donem: str  # the period of the compared columns, e.g. "01.01.2026-31.03.2026"
     satirlar: list[SatirCikti]
+
+
+# --- fund usage report (Pay Tebliği md. 33) ------------------------------------------------
+
+
+class DegerCikti(BaseModel):
+    """One number from a sentence, with the quote that contains it."""
+
+    metin: str  # the number as written, without currency text: "1.344.000.000"
+    alinti: str = Field(min_length=1, max_length=200)
+
+
+class PlanSatiriCikti(BaseModel):
+    amac: str = Field(min_length=1)  # purpose, e.g. "Finansal borçluluğun azaltılması"
+    oran: str  # planned share as written, a range or a single value: "%50 - 60", "%100"
+    alinti: str = Field(min_length=1, max_length=200)
+
+
+class GelirCikti(BaseModel):
+    """The money the IPO brought in (sentences of the report, not a table)."""
+
+    birim_metni: str  # currency as written, e.g. "TL"
+    brut: DegerCikti  # gross cash inflow
+    tahmini_masraf: DegerCikti | None  # costs estimated in the prospectus, if the page says
+    gerceklesen_masraf: DegerCikti  # costs that really happened
+    net: DegerCikti  # net funds after costs
+
+
+class PlanSayfasiCikti(BaseModel):
+    plan_satirlari: list[PlanSatiriCikti]
+    gelir: GelirCikti | None  # None if the page does not state the amounts
+
+
+class KullanimSatiriCikti(BaseModel):
+    amac: str = Field(min_length=1)  # purpose, without the share in parentheses
+    pay: str | None  # share written in the label, e.g. "%55", or None
+    toplam: str  # total amount cell
+    kullanilan: str  # used amount cell
+    kalan: str  # remaining amount cell
+    alinti: str = Field(min_length=1, max_length=200)
+
+
+class KullanimSayfasiCikti(BaseModel):
+    birim_metni: str  # currency of the table as written, e.g. "TL"
+    satirlar: list[KullanimSatiriCikti]  # one per purpose, WITHOUT the total row
+    toplam_satiri: KullanimSatiriCikti | None  # the total row, if there is one
