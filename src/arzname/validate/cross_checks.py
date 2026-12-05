@@ -61,14 +61,16 @@ def ftr_vs_realization(forecasts: list[FtrTahmini], rows: list[Gerceklesme]) -> 
         annual = _annual_forecast(row)
         if annual is None:
             result.problems.append(
-                Problem("annual_forecast_not_found", f"{name}: the quote shows no annual column")
+                Problem(
+                    "annual_forecast_not_found", f"{name}: alıntıda yıllık tahmin sütunu görünmüyor"
+                )
             )
             continue
         number, is_percent = annual
         ftr_value = forecast.deger
         if is_percent != (ftr_value.birim == "%"):
             result.problems.append(
-                Problem("cross_document_unit", f"{name}: percent in one document, amount in other")
+                Problem("cross_document_unit", f"{name}: biri yüzde, diğeri tutar")
             )
             continue
         # Realization rows carry the unit of their table; the annual column shares it.
@@ -79,8 +81,8 @@ def ftr_vs_realization(forecasts: list[FtrTahmini], rows: list[Gerceklesme]) -> 
             result.problems.append(
                 Problem(
                     "cross_document_unit",
-                    f"{name}: FTR is in {ftr_value.olcek} {ftr_value.birim}, "
-                    f"the realization report in {row.tahmin.olcek} {row.tahmin.birim}",
+                    f"{name}: FTR'de birim {ftr_value.olcek} {ftr_value.birim}, "
+                    f"gerçekleşme raporunda {row.tahmin.olcek} {row.tahmin.birim}",
                 )
             )
             continue
@@ -89,7 +91,7 @@ def ftr_vs_realization(forecasts: list[FtrTahmini], rows: list[Gerceklesme]) -> 
             result.problems.append(
                 Problem(
                     "cross_document_mismatch",
-                    f"{name}: FTR says {ftr_value.deger}, the realization report says {number}",
+                    f"{name}: FTR'de {ftr_value.deger}, gerçekleşme raporunda {number}",
                 )
             )
         else:

@@ -32,7 +32,7 @@ def _lower(text: str) -> str:
 def advice_language_problems(text: str) -> list[Problem]:
     lowered = _lower(text)
     return [
-        Problem("advice_language", f"Forbidden advice word: {term!r}")
+        Problem("advice_language", f"Yasak tavsiye sözcüğü: {term!r}")
         for term in _FORBIDDEN
         if re.search(re.escape(term), lowered)
     ]

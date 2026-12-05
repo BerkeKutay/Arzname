@@ -25,8 +25,8 @@ def income_problems(income: FonGeliri, pages: dict[int, str]) -> list[Problem]:
         problems.append(
             Problem(
                 "net_mismatch",
-                f"Gross {income.brut.deger} - costs {income.gerceklesen_masraf.deger} "
-                f"= {calculated}, but the report says net {income.net.deger}",
+                f"Brüt {income.brut.deger} - masraf {income.gerceklesen_masraf.deger} "
+                f"= {calculated}, raporda net {income.net.deger}",
             )
         )
     return problems
@@ -43,7 +43,7 @@ def plan_range_problems(plans: list[FonKullanimPlani]) -> list[Problem]:
     return [
         Problem(
             "plan_range_impossible",
-            f"Planned shares cannot add up to 100: lower ends {low_sum}, upper ends {high_sum}",
+            f"Planlanan paylar 100 etmez: alt uçlar {low_sum}, üst uçlar {high_sum}",
         )
     ]
 
@@ -68,8 +68,8 @@ def _row_problems(row: FonKullanimDurumu, net: FonGeliri | None) -> list[Problem
         problems.append(
             Problem(
                 "used_plus_remaining_mismatch",
-                f"{row.amac!r}: used {row.kullanilan.deger} + remaining {row.kalan.deger} "
-                f"is not total {row.toplam.deger}",
+                f"{row.amac!r}: kullanılan {row.kullanilan.deger} + kalan {row.kalan.deger} "
+                f"toplam {row.toplam.deger} etmiyor",
             )
         )
     if row.pay is not None and net is not None and net.net.base_value() != 0:
@@ -78,8 +78,8 @@ def _row_problems(row: FonKullanimDurumu, net: FonGeliri | None) -> list[Problem
             problems.append(
                 Problem(
                     "share_mismatch",
-                    f"{row.amac!r}: the label says {row.pay.deger}%, "
-                    f"the amounts give {calculated:.1f}%",
+                    f"{row.amac!r}: etikette %{row.pay.deger}, "
+                    f"tutarlardan hesaplanan %{calculated:.1f}",
                 )
             )
     return problems
@@ -107,16 +107,16 @@ def usage_page_problems(
                 problems.append(
                     Problem(
                         "rows_sum_mismatch",
-                        f"Rows add up to {summed} for {name!r}, "
-                        f"but the total row says {getattr(total, name).deger}",
+                        f"{name!r} satırları toplamı {summed}, "
+                        f"toplam satırında {getattr(total, name).deger}",
                     )
                 )
         if income is not None and total.toplam.base_value() != income.net.base_value():
             problems.append(
                 Problem(
                     "usage_total_not_net",
-                    f"Usage table total {total.toplam.deger} differs from "
-                    f"net funds {income.net.deger}",
+                    f"Kullanım tablosu toplamı {total.toplam.deger}, "
+                    f"net fon {income.net.deger} ile aynı değil",
                 )
             )
     return problems

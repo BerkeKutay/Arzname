@@ -100,12 +100,12 @@ def compare_fund(
     for plan in plans:
         if id(plan) not in paired_plans:
             result.problems.append(
-                Problem("plan_without_usage", f"No usage row matches the plan {plan.amac!r}")
+                Problem("plan_without_usage", f"{plan.amac!r} planına uyan kullanım satırı yok")
             )
     for row in rows:
         if id(row) not in paired_rows:
             result.problems.append(
-                Problem("usage_without_plan", f"No plan matches the usage row {row.amac!r}")
+                Problem("usage_without_plan", f"{row.amac!r} kullanım satırına uyan plan yok")
             )
     return result
 

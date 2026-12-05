@@ -40,7 +40,7 @@ def quote_on_page(kaynak: Kaynak, page_text: str) -> list[Problem]:
     return [
         Problem(
             "quote_not_on_page",
-            f"Quote not found on page {kaynak.sayfa}: {kaynak.alinti!r}",
+            f"Alıntı {kaynak.sayfa}. sayfada bulunamadı: {kaynak.alinti!r}",
         )
     ]
 
@@ -56,7 +56,7 @@ def number_in_quote(value: Deger) -> list[Problem]:
     return [
         Problem(
             "number_not_in_quote",
-            f"Number {value.deger} is not written in the quote {value.kaynak.alinti!r}",
+            f"{value.deger} sayısı alıntıda yazmıyor: {value.kaynak.alinti!r}",
         )
     ]
 
@@ -66,7 +66,9 @@ def ratio_matches(row: Gerceklesme) -> list[Problem]:
     if row.belge_orani is None:
         return []  # nothing to compare (margin rows have no stated ratio)
     if row.tahmin.deger == 0:
-        return [Problem("ratio_not_computable", f"Forecast is zero for {row.kalem!r}")]
+        return [
+            Problem("ratio_not_computable", f"{row.kalem!r} için tahmin sıfır, oran hesaplanamaz")
+        ]
 
     calculated = row.gerceklesen.deger / row.tahmin.deger * 100
     difference = abs(calculated - row.belge_orani.deger)
@@ -75,7 +77,7 @@ def ratio_matches(row: Gerceklesme) -> list[Problem]:
     return [
         Problem(
             "ratio_mismatch",
-            f"{row.kalem!r}: report says {row.belge_orani.deger}%, we calculate {calculated:.1f}%",
+            f"{row.kalem!r}: belgede %{row.belge_orani.deger}, bizim hesabımız %{calculated:.1f}",
         )
     ]
 
@@ -84,7 +86,7 @@ def value_problems(value: Deger, pages: dict[int, str]) -> list[Problem]:
     """Source checks for one value: its page exists, the quote is there, the number is in it."""
     page_text = pages.get(value.kaynak.sayfa)
     if page_text is None:
-        return [Problem("page_missing", f"No text for page {value.kaynak.sayfa}")]
+        return [Problem("page_missing", f"{value.kaynak.sayfa}. sayfanın metni yok")]
     return quote_on_page(value.kaynak, page_text) + number_in_quote(value)
 
 

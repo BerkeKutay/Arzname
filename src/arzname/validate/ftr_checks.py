@@ -41,7 +41,7 @@ def _growth_problems(forecasts: list[FtrTahmini]) -> list[Problem]:
             problems.append(
                 Problem(
                     "growth_mismatch",
-                    f"{year}: the table says growth {printed}%, the sales give {calculated:.2f}%",
+                    f"{year}: tabloda büyüme %{printed}, satışlardan hesaplanan %{calculated:.2f}",
                 )
             )
     return problems
@@ -61,8 +61,8 @@ def _margin_problems(forecasts: list[FtrTahmini]) -> list[Problem]:
                 problems.append(
                     Problem(
                         "margin_mismatch",
-                        f"{year}: {margin_key} printed {printed}%, "
-                        f"profit / sales gives {calculated:.2f}%",
+                        f"{year}: {margin_key} tabloda %{printed}, "
+                        f"kâr / satış oranı %{calculated:.2f}",
                     )
                 )
     return problems
@@ -71,7 +71,7 @@ def _margin_problems(forecasts: list[FtrTahmini]) -> list[Problem]:
 def _year_problems(forecasts: list[FtrTahmini]) -> list[Problem]:
     years = sorted({f.yil for f in forecasts})
     if years and years != list(range(years[0], years[-1] + 1)):
-        return [Problem("years_not_consecutive", f"The years are not consecutive: {years}")]
+        return [Problem("years_not_consecutive", f"Yıllar ardışık değil: {years}")]
     return []
 
 
