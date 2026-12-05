@@ -102,3 +102,11 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
   4. Fund report: income (brüt/net) is on the usage page, not the plan page, so `gelir` is None on the plan page (handled in the key as None).
 - Decision pending (Berke): fix #1 only (rule: 2 IPOs) and re-run on a 5th IPO, or accept and move on.
 - [x] Fixed limit #1 only (2026-12-05): header columns with no digit ("Baz Yıl", "Uç Değer", "Devam Eden Değer") are skipped; garbled headers with digits still raise. Re-run of the ALBTN FTR: 42/42 (`eval/results/heldout_albtn_after_baz_yil_fix.md`). This is NOT a clean held-out number any more (the fix targeted this document). The clean held-out result stays 24/86 = 27.9%. Limits #2–#4 are still open. Next clean test needs a 5th IPO.
+
+## Database (done 2026-12-05)
+- [x] SQLAlchemy 2 + Alembic added. SQLite file `data/arzname.db` (git-ignored). Create it with `uv run alembic upgrade head`.
+- [x] Tables: `ipo`, `document` (status, attempts, problems), `record`, `value`, `llm_call`. Deviation from the plan: two generic tables (`record` + `value`) instead of five typed ones: same source rule (NOT NULL + CHECK sayfa>=1 and 1–200 char quote, foreign keys on), simpler code.
+- [x] `store/repo.py`: save/load for FTR, realization, fund; status changes go through `can_move`; re-saving replaces; `import_llm_calls` (131 calls, 225k in / 215k out tokens, all free tier).
+- [x] `ipos.json` (4 IPOs: ticker, company, broker, document ids, pages). `scripts/extract_to_db.py` (LLM + DB) and `scripts/summary_from_db.py` (no LLM). Replaces `scripts/build_summary.py` (deleted).
+- Result in the DB: 12 documents; 9 `dogrulandi`; `elle_bakilacak`: HRKET FTR (document's own growth inconsistencies), ALBTN realization (known limit #2) and ALBTN fund (limit #4: validator cannot check shares without income on the plan page).
+- Open: MLflow next. Update CLAUDE.md "Mevcut durum" (DB layer done) when MLflow is finished.
