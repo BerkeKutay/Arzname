@@ -5,7 +5,7 @@ import pytest
 from pydantic import BaseModel, SecretStr, ValidationError
 
 from arzname.config import Settings
-from arzname.llm.gemini import GeminiProvider, create_gemini_provider
+from arzname.llm.gemini import REQUEST_TIMEOUT_MS, GeminiProvider, create_gemini_provider
 
 
 class Answer(BaseModel):
@@ -99,3 +99,10 @@ def test_create_provider_needs_an_api_key() -> None:
 def test_create_provider_with_a_key() -> None:
     settings = Settings(_env_file=None, gemini_api_key=SecretStr("fake-key"))  # type: ignore[call-arg]
     assert create_gemini_provider(settings).name == "gemini"
+
+
+def test_created_client_has_a_request_timeout() -> None:
+    settings = Settings(_env_file=None, gemini_api_key=SecretStr("fake-key"))  # type: ignore[call-arg]
+    provider = create_gemini_provider(settings)
+    timeout_ms = provider._client._api_client._http_options.timeout  # noqa: SLF001
+    assert timeout_ms == REQUEST_TIMEOUT_MS

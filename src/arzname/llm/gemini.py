@@ -14,6 +14,9 @@ from pydantic import BaseModel
 from arzname.config import Settings
 from arzname.llm.client import ProviderResponse
 
+# A request that hangs must not block a whole batch. The SDK counts milliseconds.
+REQUEST_TIMEOUT_MS = 120_000
+
 
 class GeminiProvider:
     name = "gemini"
@@ -54,5 +57,8 @@ class GeminiProvider:
 def create_gemini_provider(settings: Settings) -> GeminiProvider:
     if settings.gemini_api_key is None:
         raise ValueError("GEMINI_API_KEY is not set (put it in .env)")
-    client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+    client = genai.Client(
+        api_key=settings.gemini_api_key.get_secret_value(),
+        http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
+    )
     return GeminiProvider(client)
