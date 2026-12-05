@@ -24,3 +24,13 @@ Goal: keep the total cost as low as possible (CLAUDE.md §7 says about 10 USD pe
 - [ ] **KAP terms:** still open. Checked the KAP general page and the 2025 KAP directive (MKK). Neither says anything about scraping, bulk download, reuse or commercial use of KAP content. The directive is a rulebook for KAP members (companies); its Article 27 ("Farklı Bir Siteden Yayınlanması") is only a backup-site rule for outages, NOT a reuse rule. Ask MKK (kapdestek@mkk.com.tr) before any public release of KAP data.
 - [ ] **KAP API:** an official REST data service exists, but no application steps or API price were found. Ask MKK (kapdestek@mkk.com.tr).
 - [ ] **HRKET check:** assumption realization reports exist. Prospectus, FTR and fund usage report are NOT confirmed. Open its KAP page and check all four (backup candidates: Kayseri Seker, Konya Kagit, Bulbuloglu Vinc, OBA Makarnacilik).
+
+## OCR for scanned PDFs (decided 2026-12-05: option 3)
+
+HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR (Turkish) only to FIND the relevant pages by keyword, then send only those few page images to a vision LLM to read the numbers.
+
+- [ ] Install Tesseract + Turkish language data (ask first: brew install tesseract tesseract-lang).
+- [ ] Find the FTR forecast table pages with cheap OCR + keywords.
+- [ ] Compare on HRKET FTR: Tesseract alone vs vision LLM (Haiku vs Sonnet, maybe Gemini free tier): number accuracy, cost, time. Ask before any run over 1 USD.
+- [ ] Remember: the prospectus attachment is only part 1 (51 pages), the FTR is 56 pages.
+
