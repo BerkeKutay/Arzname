@@ -109,7 +109,11 @@ def main() -> None:
         pdf = downloader.download_pdf("attachment", gold.belge_id)
         calls_before = len(read_calls(LOG_PATH))
         started = time.monotonic()
-        got, problems = extract(gold, pdf, provider, model)
+        try:
+            got, problems = extract(gold, pdf, provider, model)
+        except Exception as error:  # a crash is a result: score 0, go on
+            got, problems = {}, 1
+            print(f"{path.stem}: CRASH {type(error).__name__}: {error}", flush=True)
         seconds = time.monotonic() - started
         new_calls = read_calls(LOG_PATH)[calls_before:]
         result: Score = score(gold.values, got)

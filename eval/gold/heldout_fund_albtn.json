@@ -1,0 +1,78 @@
+{
+  "_comment": "HELD-OUT set (ALBTN): written by Claude from the page image / text layer BEFORE the first model run. Extractors were frozen. Cells copied as printed. To be hand-checked by Berke.",
+  "ipo": "ALBTN",
+  "kind": "fund",
+  "belge_id": "4028328ca17e4f5e01a1c0d586ac18b0",
+  "plan_sayfa": 3,
+  "usage_sayfa": 5,
+  "plan": {
+    "plan_satirlari": [
+      {
+        "amac": "Araç, Makine ve Ekipman Alımları",
+        "oran": "%10",
+        "alinti": "Araç, Makine ve Ekipman Alımları %10"
+      },
+      {
+        "amac": "Yeni Yatırımların Finanse Edilmesi ve İnşaat Projeleri",
+        "oran": "%60",
+        "alinti": "Yeni Yatırımların Finanse Edilmesi ve İnşaat Projeleri %60"
+      },
+      {
+        "amac": "İşletme Sermayesi İhtiyacı",
+        "oran": "%20",
+        "alinti": "İşletme Sermayesi İhtiyacı %20"
+      },
+      {
+        "amac": "Finansal Borçların Azaltılması",
+        "oran": "%10",
+        "alinti": "Finansal Borçların Azaltılması %10"
+      }
+    ],
+    "gelir": null
+  },
+  "usage": {
+    "birim_metni": "TL",
+    "satirlar": [
+      {
+        "amac": "Araç, makine ve ekipman alımları",
+        "pay": "%10",
+        "toplam": "176.864.899,44",
+        "kullanilan": "105.934.818,98",
+        "kalan": "70.930.080,46",
+        "alinti": "Araç, makine ve ekipman alımları %10 176.864.899,44 105.934.818,98 70.930.080,46"
+      },
+      {
+        "amac": "Yeni yatırımlar ve inşaat projeleri",
+        "pay": "%60",
+        "toplam": "1.061.189.396,65",
+        "kullanilan": "46.132.909,47",
+        "kalan": "1.015.056.487,18",
+        "alinti": "Yeni yatırımlar ve inşaat projeleri %60 1.061.189.396,65 46.132.909,47 1.015.056.487,18"
+      },
+      {
+        "amac": "İşletme sermayesi ihtiyacı",
+        "pay": "%20",
+        "toplam": "353.729.798,88",
+        "kullanilan": "75.960.844,41",
+        "kalan": "277.768.954,47",
+        "alinti": "İşletme sermayesi ihtiyacı %20 353.729.798,88 75.960.844,41 277.768.954,47"
+      },
+      {
+        "amac": "Finansal borçların azaltılması",
+        "pay": "%10",
+        "toplam": "176.864.899,44",
+        "kullanilan": "236.458.000,00",
+        "kalan": "-59.596.100,56",
+        "alinti": "Finansal borçların azaltılması %10 176.864.899,44 236.458.000,00 -59.596.100,56"
+      }
+    ],
+    "toplam_satiri": {
+      "amac": "TOPLAM",
+      "pay": "%100",
+      "toplam": "1.768.648.994,41",
+      "kullanilan": "464.486.572,86",
+      "kalan": "1.304.162.421,55",
+      "alinti": "TOPLAM %100 1.768.648.994,41 464.486.572,86 1.304.162.421,55"
+    }
+  }
+}

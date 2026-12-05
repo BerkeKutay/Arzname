@@ -88,3 +88,16 @@ HRKET prospectus and FTR are scanned images (no text). Plan: free Tesseract OCR 
 - [ ] The extractor sometimes drops percent rows (margin, expense/sales) of a realization table. Decide whether to change the prompt; do it only after the held-out set exists, so we do not tune on the test.
 - [ ] MLflow (new dependency, ask Berke) once we want runs compared over time; for now the Markdown result is enough.
 - [ ] Haiku/Sonnet vs Gemini comparison can reuse `run_eval.py` with another provider (postponed, no Claude spend).
+
+## Held-out IPO: ALBTN (Albayrak Hazır Beton) — never used for tuning
+Rule: extractors are frozen. Run once, report the number, put failures in "known limits". Fix only what fails in at least 2 IPOs.
+- Prospectus: notifications 1634722–1634726 (5 parts). FTR (Tacirler Yatırım, scanned, 84 + 44 pages): notification 1634744, attachments 4028328d9f52dddc019f71e86cf94235 (part 1) and 4028328d9f52dddc019f71e86d2d4236 (part 2).
+- Realization reports: 1650579 (30.06.2026, 4028328d9f52dddc01a0010a5095500c) and 1695244 (30.09.2026, 4028328ca17e4f5e01a1c0d84f1b19ba, 12 pages). Fund usage report: 1695243 (4028328ca17e4f5e01a1c0d586ac18b0, 5 pages, text layer).
+- Found by neighbour-id scan around 1634722 and 1695244 (about 44 requests, cached).
+- [x] Held-out run done once (2026-12-05, extractors frozen): 24/86 = 27.9% — see `eval/results/heldout_albtn.md`. Fund report 24/24 (100%, 0 wrong). FTR and realization each CRASHED (score 0). Wrong numbers: 0. Advice violations: 0.
+- Known limits found (not fixed, by the rule above):
+  1. FTR: trailing column "Baz Yıl" (base year, not a year) makes `_year` raise. Similar to ISVEA's "Uç Değer", which only worked because the model happened to leave it out. Fix candidate (seen in 2 IPOs): skip non-year header columns.
+  2. Realization: ratio column headed "%" prints numbers without a % sign ("30,12"); schema rejects it. Layout also prints only the ANNUAL forecast (no period forecast) and splits one table over two pages (9–10). Only 1 IPO so far.
+  3. Finder: ranked page 16 (profitability ratios) first for the FTR; the real forecast tables are pages 21, 26, 27 of part 2. Pipeline picks `[0]`, so it would extract the wrong page. 1 IPO so far.
+  4. Fund report: income (brüt/net) is on the usage page, not the plan page, so `gelir` is None on the plan page (handled in the key as None).
+- Decision pending (Berke): fix #1 only (rule: 2 IPOs) and re-run on a 5th IPO, or accept and move on.

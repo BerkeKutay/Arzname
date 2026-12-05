@@ -1,0 +1,92 @@
+{
+  "_comment": "HELD-OUT set (ALBTN): written by Claude from the page image / text layer BEFORE the first model run. Extractors were frozen. Cells copied as printed. To be hand-checked by Berke. The ratio column (header '%') prints numbers without a % sign ('30,12'); our schema needs a percent, so ratios are NOT in the key (known limit, recorded).",
+  "ipo": "ALBTN",
+  "kind": "realization",
+  "belge_id": "4028328d9f52dddc01a0010a5095500c",
+  "sayfa": 9,
+  "olcek_birim_metni": "Bin TL",
+  "kosul": null,
+  "donem": "01.01-30.06.2026",
+  "satirlar": [
+    {
+      "kalem": "Hasılat/Hazır Beton Net Satışlar",
+      "tahmin": "3.585.648",
+      "gerceklesen": "1.080.020",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Hasılat/Hazır Beton Net Satışlar 1.080.020 3.585.648"
+    },
+    {
+      "kalem": "Satışların Maliyeti/Hazır Beton SMM (-)",
+      "tahmin": "(3.047.710)",
+      "gerceklesen": "(951.344)",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Satışların Maliyeti/Hazır Beton SMM (-) (951.344) (3.047.710)"
+    },
+    {
+      "kalem": "Brüt Kar/Hazır Beton Brüt Kar",
+      "tahmin": "537.938",
+      "gerceklesen": "128.676",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Brüt Kar/Hazır Beton Brüt Kar 128.676 537.938"
+    },
+    {
+      "kalem": "Brüt Kar Marjı",
+      "tahmin": "15,00%",
+      "gerceklesen": "11,91%",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Brüt Kar Marjı 11,91% 15,00%"
+    },
+    {
+      "kalem": "Pazarlama, Satış ve Dağıtım Giderleri",
+      "tahmin": "(29.253)",
+      "gerceklesen": "(9.693)",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Pazarlama, Satış ve Dağıtım Giderleri (9.693) (29.253)"
+    },
+    {
+      "kalem": "Genel Yönetim Giderleri",
+      "tahmin": "(113.634)",
+      "gerceklesen": "(54.030)",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Genel Yönetim Giderleri (54.030) (113.634)"
+    },
+    {
+      "kalem": "Faaliyet Karı",
+      "tahmin": "395.051",
+      "gerceklesen": "64.953",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Faaliyet Karı 64.953 395.051"
+    },
+    {
+      "kalem": "Amortisman",
+      "tahmin": "252.537",
+      "gerceklesen": "147.587",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "Amortisman 147.587 252.537"
+    },
+    {
+      "kalem": "FAVÖK",
+      "tahmin": "647.588",
+      "gerceklesen": "212.540",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "FAVÖK 212.540 647.588"
+    },
+    {
+      "kalem": "FAVÖK Marjı",
+      "tahmin": "18,06%",
+      "gerceklesen": "19,68%",
+      "oran": null,
+      "yillik_tahmin": null,
+      "alinti": "FAVÖK Marjı 19,68% 18,06%"
+    }
+  ]
+}
