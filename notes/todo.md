@@ -7,16 +7,21 @@ Goal: keep the total cost as low as possible (CLAUDE.md §7 says about 10 USD pe
 - [ ] **Anthropic spend limit** - before the first real API call, set a monthly limit in the Anthropic Console (Settings -> Limits). Also do not enable auto-reload of credits.
 - [ ] **Use a small prepaid balance** - put only a few USD in the account, so a bug cannot cost more.
 - [ ] **Free GPU for embeddings** - run `BAAI/bge-m3` on Google Colab (free GPU) when we need to embed many pages, then save the vectors to disk. Compare with running it on the M1 first; for one IPO the M1 is probably enough.
-- [ ] **Try the Gemini free tier** - check the free limits of Gemini Flash / Flash-Lite for extraction, as the cheap alternative to Claude. Compare accuracy, time and cost on the same document (Phase 1 task).
-- [ ] **Cost log first** - build the `llm_calls` table (CLAUDE.md §7) before any big run, so we always see what we spent.
+- [x] **Try the Gemini free tier** (first page done 2026-12-05, see notes/hatalar.md; still to do: compare with Claude Haiku) - check the free limits of Gemini Flash / Flash-Lite for extraction, as the cheap alternative to Claude. Compare accuracy, time and cost on the same document (Phase 1 task).
+- [x] **Cost log first** (JSON Lines in data/llm_calls.jsonl; moves to a table later) - build the `llm_calls` table (CLAUDE.md §7) before any big run, so we always see what we spent.
 - [ ] **Cache every LLM result** - never send the same page twice. Store the answer by (document id, page, prompt version).
 - [ ] **Use Batch API for big jobs** - eval runs and the first scan of old IPOs (cheaper, not urgent).
+
+## Security
+
+- [ ] **Rotate the Gemini API key** - the first key was pasted into the chat on 2026-12-05. In Google AI Studio delete it, create a new one, and put it only in `.env`.
+- [ ] Do NOT enable billing on the Google project while we use the free tier.
 
 ## Other open items
 
 - [ ] Ask KAP (kapdestek@mkk.com.tr) about REST API access and price.
 - [ ] Read KAP terms of use about automatic download.
-- [ ] Choose the first example IPO.
+- [x] Choose the first example IPO (HRKET).
 - [ ] Decide later: repo public or private (currently public).
 
 ## KAP research (found on 2026-12-05)

@@ -83,6 +83,7 @@ def extract_page(
     sayfa: int,
     log_path: Path,
     prices: Mapping[str, ModelPrice],
+    prompt_version: int = 2,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> PageExtraction:
@@ -91,7 +92,7 @@ def extract_page(
     Rows with problems are kept and the problems are reported. What to do with them
     (retry, manual review) is decided by the caller, not hidden here.
     """
-    prompt = load_prompt("gerceklesme", 1, prompts_dir)
+    prompt = load_prompt("gerceklesme", prompt_version, prompts_dir)
     table = complete_structured(
         provider=provider,
         model=model,
