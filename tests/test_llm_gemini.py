@@ -1,10 +1,13 @@
 from types import SimpleNamespace
 from typing import Any
 
+import httpx
 import pytest
+from google.genai import errors
 from pydantic import BaseModel, SecretStr, ValidationError
 
 from arzname.config import Settings
+from arzname.llm.client import TransientProviderError
 from arzname.llm.gemini import REQUEST_TIMEOUT_MS, GeminiProvider, create_gemini_provider
 
 
@@ -106,3 +109,44 @@ def test_created_client_has_a_request_timeout() -> None:
     provider = create_gemini_provider(settings)
     timeout_ms = provider._client._api_client._http_options.timeout  # noqa: SLF001
     assert timeout_ms == REQUEST_TIMEOUT_MS
+
+
+# --- temporary errors become TransientProviderError, others stay as they are -------------
+
+
+class RaisingModels:
+    def __init__(self, error: Exception) -> None:
+        self.error = error
+
+    def generate_content(self, **kwargs: Any) -> None:
+        raise self.error
+
+
+def provider_raising(error: Exception) -> GeminiProvider:
+    return GeminiProvider(SimpleNamespace(models=RaisingModels(error)))
+
+
+def api_error(cls: type[errors.APIError], code: int) -> errors.APIError:
+    return cls(code, {"error": {"message": "x", "status": "X"}}, None)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        api_error(errors.ServerError, 503),
+        api_error(errors.ServerError, 500),
+        api_error(errors.ClientError, 429),
+        httpx.ReadTimeout("slow"),
+    ],
+)
+def test_temporary_problems_are_marked_as_transient(error: Exception) -> None:
+    with pytest.raises(TransientProviderError):
+        provider_raising(error).complete("p", Answer, "m")
+
+
+@pytest.mark.parametrize(
+    "error", [api_error(errors.ClientError, 400), api_error(errors.ClientError, 403)]
+)
+def test_other_client_errors_are_not_transient(error: errors.APIError) -> None:
+    with pytest.raises(errors.ClientError):
+        provider_raising(error).complete("p", Answer, "m")

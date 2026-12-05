@@ -7,15 +7,17 @@ public KAP document text here, never secrets or personal data.
 
 from typing import Any
 
+import httpx
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pydantic import BaseModel
 
 from arzname.config import Settings
-from arzname.llm.client import ProviderResponse
+from arzname.llm.client import ProviderResponse, TransientProviderError
 
 # A request that hangs must not block a whole batch. The SDK counts milliseconds.
 REQUEST_TIMEOUT_MS = 120_000
+_RATE_LIMITED = 429  # HTTP status "too many requests"
 
 
 class GeminiProvider:
@@ -28,15 +30,22 @@ class GeminiProvider:
     def complete[T: BaseModel](
         self, prompt: str, schema: type[T], model: str
     ) -> ProviderResponse[T]:
-        response = self._client.models.generate_content(
-            model=model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                response_schema=schema,
-                temperature=0,  # we want the same answer every time: copying, not creating
-            ),
-        )
+        try:
+            response = self._client.models.generate_content(
+                model=model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=schema,
+                    temperature=0,  # same answer every time: we copy, we do not create
+                ),
+            )
+        except (errors.ServerError, httpx.TimeoutException) as error:
+            raise TransientProviderError(f"Gemini temporary error: {error}") from error
+        except errors.ClientError as error:
+            if error.code == _RATE_LIMITED:
+                raise TransientProviderError(f"Gemini rate limit: {error}") from error
+            raise  # other 4xx errors (bad request, bad key) will not fix themselves
         if not response.text:
             raise ValueError("Gemini returned an empty answer")
         usage = response.usage_metadata

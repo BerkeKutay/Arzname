@@ -9,6 +9,7 @@ from pathlib import Path
 
 from arzname.config import get_settings
 from arzname.extract.gerceklesme import extract_page
+from arzname.llm.client import RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
 from arzname.parse.pdf import ParsedDocument
 
@@ -31,7 +32,7 @@ def main() -> None:
     belge_id = Path(parsed.source_file).stem  # the KAP attachment id
 
     result = extract_page(
-        provider=create_gemini_provider(settings),
+        provider=RetryingProvider(create_gemini_provider(settings)),
         model=args.model or settings.llm_model_extract,
         page_text=page.text,
         belge_id=belge_id,

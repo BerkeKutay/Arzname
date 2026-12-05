@@ -25,6 +25,10 @@ class ProviderResponse[T: BaseModel]:
     output_tokens: int
 
 
+class TransientProviderError(Exception):
+    """A temporary problem (busy server, rate limit, timeout): trying again may work."""
+
+
 class LlmProvider(Protocol):
     name: str  # goes into the cost log, e.g. "gemini"
 
@@ -33,6 +37,41 @@ class LlmProvider(Protocol):
     ) -> ProviderResponse[T]:
         """Send the prompt and return an answer that fits `schema`."""
         ...
+
+
+class RetryingProvider:
+    """Wraps any provider and retries it when it raises TransientProviderError.
+
+    The wait doubles each time (2 s, 4 s, ...). Other errors are not retried, because
+    asking again would give the same error (a bad request) or cost money for nothing.
+    """
+
+    def __init__(
+        self,
+        inner: LlmProvider,
+        max_attempts: int = 3,
+        base_delay: float = 2.0,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        if max_attempts < 1:
+            raise ValueError("max_attempts must be at least 1")
+        self._inner = inner
+        self._max_attempts = max_attempts
+        self._base_delay = base_delay
+        self._sleep = sleep
+        self.name = inner.name
+
+    def complete[T: BaseModel](
+        self, prompt: str, schema: type[T], model: str
+    ) -> ProviderResponse[T]:
+        for attempt in range(1, self._max_attempts + 1):
+            try:
+                return self._inner.complete(prompt, schema, model)
+            except TransientProviderError:
+                if attempt == self._max_attempts:
+                    raise
+                self._sleep(self._base_delay * 2 ** (attempt - 1))
+        raise AssertionError("unreachable")  # the loop always returns or raises
 
 
 def complete_structured[T: BaseModel](
