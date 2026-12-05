@@ -15,3 +15,10 @@ Python 3.12 with type hints, uv for packages, ruff + mypy + pytest for quality, 
 
 <!-- Claude adds things here while we work. -->
 
+- **Virtual environment (venv):** a private folder (`.venv/`) with its own Python and packages, so the project does not mix with the system Python 3.9. `uv` creates it for us.
+- **`uv run <command>`:** use it every time you run a command in the project (`uv run pytest`). It makes sure the command uses the project's venv. `uv add` / `uv add --dev` adds a package once and updates `pyproject.toml` and `uv.lock`.
+- **`uv.lock`:** pins the exact version of every package, so everyone gets the same setup. We commit it.
+- **ruff** = linter + formatter (style problems, real mistakes, import order). **pytest** = runs the tests. **mypy** = checks the type hints.
+- **`pydantic-settings`:** reads settings from `.env` / environment variables into a typed class (`config.py`). `SecretStr` hides API keys in logs.
+
+

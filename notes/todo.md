@@ -18,3 +18,9 @@ Goal: keep the total cost as low as possible (CLAUDE.md §7 says about 10 USD pe
 - [ ] Read KAP terms of use about automatic download.
 - [ ] Choose the first example IPO.
 - [ ] Decide later: repo public or private (currently public).
+
+## KAP research (found on 2026-12-05)
+
+- [ ] **KAP terms:** still open. Checked the KAP general page and the 2025 KAP directive (MKK). Neither says anything about scraping, bulk download, reuse or commercial use of KAP content. The directive is a rulebook for KAP members (companies); its Article 27 ("Farklı Bir Siteden Yayınlanması") is only a backup-site rule for outages, NOT a reuse rule. Ask MKK (kapdestek@mkk.com.tr) before any public release of KAP data.
+- [ ] **KAP API:** an official REST data service exists, but no application steps or API price were found. Ask MKK (kapdestek@mkk.com.tr).
+- [ ] **HRKET check:** assumption realization reports exist. Prospectus, FTR and fund usage report are NOT confirmed. Open its KAP page and check all four (backup candidates: Kayseri Seker, Konya Kagit, Bulbuloglu Vinc, OBA Makarnacilik).
