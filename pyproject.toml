@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Structured, source-cited dataset built from Turkish IPO documents."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pydantic-settings>=2.16.4",
+]
 
 [project.scripts]
 arzname = "arzname:main"
