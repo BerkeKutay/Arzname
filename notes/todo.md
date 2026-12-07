@@ -135,3 +135,10 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
   3. ALBTN realization: unsigned "%" column (1 IPO).
 - Database now also holds CITAS (and ALBTN again): 15 documents.
 - Next clean number needs a 6th IPO never used for tuning.
+
+## Izahname (prospectus) offering summary
+- [x] Schema `HalkaArzYapisi` / `IzahnameOzeti` (share counts, free float before/after, company cost, income, use-of-proceeds plan); reuses `FonGeliri` and `FonKullanimPlani`. No new DB tables yet.
+- [x] `extract/izahname.py` (page by page, merge: first page that states an item wins), prompt `izahname_ozet.v1`, checks in `validate/izahname_checks.py` (shares add up, gross - company cost = net, plan ranges can reach 100).
+- [x] CITAS (izahname = one 247-page text PDF, attachment 4028328c9f52dc40019fd7eb4af2321e, notification 1644757): summary on pages 34-36 ("E-HALKA ARZ"). First real run: all items found, 0 problems, 4 plan rows.
+- Finding: the izahname does NOT state the offer price per share (it is set later with the FTR); price is not extracted from here.
+- [ ] Gold file for CITAS (human check by Berke), run on a second, unseen IPO for a held-out number, find the summary pages automatically (finder), store in DB (`kind='izahname'`), `ipos.json` entry.

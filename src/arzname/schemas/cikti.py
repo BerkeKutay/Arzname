@@ -86,3 +86,21 @@ class FtrTablosuCikti(BaseModel):
     birim_metni: str  # the unit of the table as written, e.g. "Bin EUR"
     yillar: list[str]  # the year columns, e.g. ["2024", "2025", ..., "2033"]
     satirlar: list[FtrSatirCikti]
+
+
+# --- prospectus (izahname) offering summary -------------------------------------------------
+
+
+class OzetSayfasiCikti(BaseModel):
+    """Everything one page of the SPK summary says about the offering. Absent items are null."""
+
+    birim_metni: str  # currency as written, e.g. "TL"
+    sermaye_artirimi_adet: DegerCikti | None  # shares from the capital increase
+    ortak_satisi_adet: DegerCikti | None  # shares sold by existing shareholders
+    toplam_adet: DegerCikti | None  # all shares offered
+    halka_aciklik_oncesi: DegerCikti | None  # "halka arz öncesi çıkarılmış sermayesine oranı"
+    halka_aciklik_sonrasi: DegerCikti | None  # "halka arz sonrası çıkarılmış sermayesine oranı"
+    brut_gelir: DegerCikti | None  # gross income of the company from the capital increase
+    net_gelir: DegerCikti | None  # net income of the company
+    sirket_maliyeti: DegerCikti | None  # total estimated cost, company column
+    plan_satirlari: list[PlanSatiriCikti]  # use of proceeds table, WITHOUT the total row

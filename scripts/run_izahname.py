@@ -1,0 +1,52 @@
+"""Run the offering-summary extractor on pages of a prospectus PDF (real LLM calls).
+
+Manual check, not part of the pipeline.
+Usage: uv run python scripts/run_izahname.py ATTACHMENT_ID 34 35 36 [--model NAME]
+"""
+
+import argparse
+from pathlib import Path
+
+from arzname.config import get_settings
+from arzname.extract.izahname import extract_summary
+from arzname.llm.client import RetryingProvider
+from arzname.llm.gemini import create_gemini_provider
+from arzname.parse.pdf import parse_pdf
+
+LOG_PATH = Path("data/llm_calls.jsonl")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("attachment_id")
+    parser.add_argument("pages", type=int, nargs="+", help="1-based PDF pages of the summary")
+    parser.add_argument("--model")
+    args = parser.parse_args()
+
+    settings = get_settings()
+    provider = RetryingProvider(create_gemini_provider(settings))
+    parsed = parse_pdf(Path(f"data/raw/attachment/{args.attachment_id}.pdf"))
+    pages = {n: parsed.pages[n - 1].text for n in args.pages}
+    result = extract_summary(
+        provider=provider,
+        model=args.model or settings.llm_model_extract,
+        pages=pages,
+        belge_id=args.attachment_id,
+        log_path=LOG_PATH,
+        prices={},
+    )
+    if result.summary is None:
+        print("NO SUMMARY")
+    else:
+        print(
+            result.summary.model_dump_json(
+                indent=1, exclude={"plan": {"__all__": {"oran_alt": {"kaynak"}}}}
+            )
+        )
+    print(f"problems: {len(result.problems)}")
+    for problem in result.problems:
+        print(f"  [{problem.code}] {problem.message}")
+
+
+if __name__ == "__main__":
+    main()
