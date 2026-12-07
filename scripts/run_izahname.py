@@ -11,7 +11,7 @@ from arzname.config import get_settings
 from arzname.extract.izahname import extract_summary
 from arzname.llm.client import RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
-from arzname.parse.pdf import parse_pdf
+from arzname.parse.pdf import parse_pdf, render_page_png
 
 LOG_PATH = Path("data/llm_calls.jsonl")
 
@@ -21,16 +21,23 @@ def main() -> None:
     parser.add_argument("attachment_id")
     parser.add_argument("pages", type=int, nargs="+", help="1-based PDF pages of the summary")
     parser.add_argument("--model")
+    parser.add_argument("--scanned", action="store_true", help="read page images (no text layer)")
     args = parser.parse_args()
 
     settings = get_settings()
     provider = RetryingProvider(create_gemini_provider(settings))
-    parsed = parse_pdf(Path(f"data/raw/attachment/{args.attachment_id}.pdf"))
-    pages = {n: parsed.pages[n - 1].text for n in args.pages}
+    pdf = Path(f"data/raw/attachment/{args.attachment_id}.pdf")
+    images = {n: render_page_png(pdf, n) for n in args.pages} if args.scanned else None
+    pages = (
+        {n: "" for n in args.pages}
+        if args.scanned
+        else {n: parse_pdf(pdf).pages[n - 1].text for n in args.pages}
+    )
     result = extract_summary(
         provider=provider,
         model=args.model or settings.llm_model_extract,
         pages=pages,
+        images=images,
         belge_id=args.attachment_id,
         log_path=LOG_PATH,
         prices={},

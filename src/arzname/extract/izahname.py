@@ -113,14 +113,20 @@ def extract_summary(
     provider: LlmProvider,
     model: str,
     pages: Mapping[int, str],
+    images: Mapping[int, bytes] | None = None,
     belge_id: str,
     log_path: Path,
     prices: Mapping[str, ModelPrice],
-    prompt_version: int = 1,
+    prompt_version: int = 2,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> SummaryExtraction:
-    """Ask each page of the summary, merge the answers, then run the checks."""
+    """Ask each page of the summary, merge the answers, then run the checks.
+
+    Text-layer document: `pages` holds the page texts. Scanned document: pass `images`
+    (page number to PNG) and the pages are read by the vision model; `pages` is then only
+    used for its page numbers and may hold OCR text, which is not trusted for quotes.
+    """
     answers = [
         (
             sayfa,
@@ -129,7 +135,8 @@ def extract_summary(
                 schema=OzetSayfasiCikti,
                 provider=provider,
                 model=model,
-                page_text=text,
+                page_text=text if images is None else "(The page is the attached image.)",
+                images=[images[sayfa]] if images is not None else (),
                 belge_id=belge_id,
                 log_path=log_path,
                 prices=prices,
@@ -145,4 +152,6 @@ def extract_summary(
         return SummaryExtraction(
             None, [Problem("summary_not_found", "Özet sayfalarında pay adetleri bulunamadı")]
         )
-    return SummaryExtraction(summary, summary_problems(summary, dict(pages)))
+    return SummaryExtraction(
+        summary, summary_problems(summary, dict(pages) if images is None else None)
+    )

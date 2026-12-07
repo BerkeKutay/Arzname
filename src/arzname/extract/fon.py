@@ -5,7 +5,7 @@ numbers, reads ranges, splits units and adds the source.
 """
 
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -157,6 +157,7 @@ def _ask[T: BaseModel](
     prompt_version: int,
     prompts_dir: Path,
     now: Callable[[], datetime],
+    images: Sequence[bytes] = (),
 ) -> T:
     prompt = load_prompt(prompt_name, prompt_version, prompts_dir)
     return complete_structured(
@@ -168,6 +169,7 @@ def _ask[T: BaseModel](
         log_path=log_path,
         prices=prices,
         document_id=belge_id,
+        images=images,
         now=now,
     )
 

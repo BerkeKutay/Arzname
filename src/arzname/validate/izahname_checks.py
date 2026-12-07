@@ -1,12 +1,23 @@
 """Consistency checks for the offering summary. Arithmetic is done here, with Decimal."""
 
+from arzname.schemas import Deger
 from arzname.schemas.izahname import IzahnameOzeti
-from arzname.validate.checks import Problem, value_problems
+from arzname.validate.checks import Problem, number_in_quote
+from arzname.validate.checks import value_problems as _page_problems
 from arzname.validate.fon_checks import plan_range_problems
 
 
-def summary_problems(summary: IzahnameOzeti, pages: dict[int, str]) -> list[Problem]:
-    """Source checks for every value, then: the shares add up, and gross - cost = net."""
+def summary_problems(summary: IzahnameOzeti, pages: dict[int, str] | None) -> list[Problem]:
+    """Source checks for every value, then: the shares add up, and gross - cost = net.
+
+    `pages` maps a page number to its text. For a scanned document read from page images
+    there is no reliable text, so pass None: the quote-on-page check is skipped and only
+    "the number is inside its own quote" is checked.
+    """
+
+    def value_problems(value: Deger, pages: dict[int, str] | None) -> list[Problem]:
+        return number_in_quote(value) if pages is None else _page_problems(value, pages)
+
     problems: list[Problem] = []
     y = summary.yapi
     for value in (
