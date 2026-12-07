@@ -17,6 +17,7 @@ from arzname.config import get_settings
 from arzname.extract.fon import extract_income_page, extract_plan_page, extract_usage_page
 from arzname.extract.ftr import extract_ftr_page
 from arzname.extract.gerceklesme import extract_page
+from arzname.extract.izahname import extract_summary
 from arzname.extract.retry import run_with_retries
 from arzname.llm.client import RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
@@ -31,6 +32,7 @@ from arzname.store.repo import (
     reset_document,
     save_ftr,
     save_fund,
+    save_izahname,
     save_realization,
     set_status,
 )
@@ -126,7 +128,33 @@ def do_fund(
     )
 
 
-STEPS = {"ftr": do_ftr, "realization": do_realization, "fund": do_fund}
+def do_izahname(
+    session: Session, doc_id: str, pdf: Path, spec: dict[str, Any], common: dict[str, Any]
+) -> None:
+    """The offering summary of the prospectus. A scanned PDF is read from page images."""
+    numbers: list[int] = spec["pages"]
+    if spec.get("scanned"):
+        images = {n: render_page_png(pdf, n) for n in numbers}
+        texts = {n: "" for n in numbers}
+    else:
+        images = None
+        pages = parse_pdf(pdf).pages
+        texts = {n: pages[n - 1].text for n in numbers}
+    run = run_with_retries(
+        lambda: extract_summary(pages=texts, images=images, belge_id=doc_id, **common),
+        lambda r: r.problems,
+    )
+    if run.result and run.result.summary:
+        save_izahname(session, doc_id, run.result.summary)
+    walk(session, doc_id, run.status, run.attempts, run.problems)
+
+
+STEPS = {
+    "ftr": do_ftr,
+    "realization": do_realization,
+    "fund": do_fund,
+    "izahname": do_izahname,
+}
 
 
 def main() -> None:
@@ -153,7 +181,9 @@ def main() -> None:
                 continue
             ipo = get_or_create_ipo(session, ticker, entry["company"], entry["broker"])
             for kind, step in STEPS.items():
-                spec = entry[kind]
+                spec = entry.get(kind)
+                if spec is None:  # not every IPO has every document in ipos.json
+                    continue
                 doc_id = spec["id"]
                 register_document(session, doc_id, ipo, kind)
                 status = get_document(session, doc_id).status

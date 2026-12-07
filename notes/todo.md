@@ -153,3 +153,8 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
 - [x] Optional `fiyat` in `HalkaArzYapisi` (price of one share, only if stated), prompt v3 ("satış fiyatı" only; the first run took "Pay Başına Maliyet 2,7" as the price and the new Python check `price_mismatch` caught it: price x capital-increase shares must equal the company's gross income).
 - [x] ALBTN 3 runs in a row: price 38,60 TL (p. 30), 0 problems. CITAS: price null (not stated), 0 problems.
 - [x] Crash fix: the model sometimes returns a quote over 200 chars and the schema rejected it (twice in a row even after retries). Now `OzetDegerCikti` accepts up to 600 chars and Python cuts a 200-char window around the number (`fit_quote`, still an exact piece of the page). Also: a schema error is retried at most 2 times in `extract_summary`.
+
+### Izahname in the database
+- [x] `save_izahname` / `load_izahname` in `store/repo.py`: record kinds `izahname_yapi`, `izahname_gelir`, `izahname_plan` in the existing record/value tables (no new table, no migration). Exact round trip incl. missing optional values; a re-run replaces rows.
+- [x] `extract_to_db.py` has an `izahname` step (optional entry in `ipos.json`: id, pages, scanned). ALBTN (scanned, vision) and CITAS (text) are stored, both `dogrulandi` (CITAS needed 1 retry). 17 documents in the DB now.
+- [ ] The Markdown summary (`analysis/summary.py`) does not show the izahname yet (it is Turkish product text; to do with the plan-vs-usage comparison).

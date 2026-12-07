@@ -18,7 +18,7 @@ from arzname.store.repo import load_ftr, load_fund, load_realization
 from arzname.validate.checks import Problem
 from arzname.validate.cross_checks import ftr_vs_realization
 
-NAMES = {"ftr": "FTR", "realization": "Gerçekleşme raporu", "fund": "Fon kullanım raporu"}
+NAMES = {"izahname": "İzahname", "ftr": "FTR", "realization": "Gerçekleşme raporu", "fund": "Fon kullanım raporu"}
 
 
 def main() -> None:

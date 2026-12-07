@@ -16,6 +16,7 @@ from arzname.schemas import (
     Gerceklesme,
     Kaynak,
 )
+from arzname.schemas.izahname import HalkaArzYapisi, IzahnameOzeti
 from arzname.status import Durum
 from arzname.store.db import create_all, make_engine
 from arzname.store.models import Value
@@ -24,10 +25,12 @@ from arzname.store.repo import (
     get_or_create_ipo,
     load_ftr,
     load_fund,
+    load_izahname,
     load_realization,
     register_document,
     save_ftr,
     save_fund,
+    save_izahname,
     save_realization,
     set_status,
 )
@@ -169,6 +172,41 @@ def test_fund_without_income_loads_none(session: Session, document: str) -> None
     save_fund(session, document, plans=[], income=None, usage=[])
     session.commit()
     assert load_fund(session, document).income is None
+
+
+def adet(value: str) -> Deger:
+    return Deger(deger=Decimal(value), birim="adet", kaynak=K)
+
+
+def test_izahname_round_trip_with_optional_values(session: Session, document: str) -> None:
+    summary = IzahnameOzeti(
+        yapi=HalkaArzYapisi(
+            sermaye_artirimi=adet("49000000"),
+            ortak_satisi=adet("21000000"),
+            toplam=adet("70000000"),
+            halka_aciklik_sonrasi=pct("28.00"),
+            sirket_maliyeti=tl("131207606"),
+            fiyat=tl("38.60"),
+        ),
+        gelir=FonGeliri(brut=tl("1891400000"), net=tl("1760192394")),
+        plan=[
+            FonKullanimPlani(amac="Borç", oran_alt=pct("10")),
+            FonKullanimPlani(amac="Yatırım", oran_alt=pct("30"), oran_ust=pct("40")),
+        ],
+    )
+    save_izahname(session, document, summary)
+    session.commit()
+    assert load_izahname(session, document) == summary
+
+
+def test_izahname_save_replaces_and_missing_loads_none(session: Session, document: str) -> None:
+    assert load_izahname(session, document) is None
+    base = IzahnameOzeti(yapi=HalkaArzYapisi(sermaye_artirimi=adet("1"), toplam=adet("1")))
+    save_izahname(session, document, base)
+    save_izahname(session, document, base)  # a re-run must not duplicate rows
+    session.commit()
+    assert load_izahname(session, document) == base
+    assert session.scalars(select(Value)).all().__len__() == 2
 
 
 # --- the source rule lives in the database too --------------------------------------

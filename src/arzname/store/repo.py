@@ -25,6 +25,7 @@ from arzname.schemas import (
     Gerceklesme,
     Kaynak,
 )
+from arzname.schemas.izahname import HalkaArzYapisi, IzahnameOzeti
 from arzname.status import Durum, can_move
 from arzname.store.models import Document, Ipo, LlmCall, Record, Value
 from arzname.validate.checks import Problem
@@ -264,6 +265,60 @@ def load_fund(session: Session, document_id: str) -> FundData:
         }
         usage.append(FonKullanimDurumu(amac=r.label, kullanilan=v["kullanilan"], **fields))
     return FundData(plans=plans, income=income, usage=usage)
+
+
+# --- prospectus (izahname) offering summary ------------------------------------------
+
+_STRUCTURE_LABEL = "Halka arz yapısı"
+_INCOME_FIELDS = ("brut", "net")
+_STRUCTURE_FIELDS = (
+    "sermaye_artirimi",
+    "ortak_satisi",
+    "toplam",
+    "halka_aciklik_oncesi",
+    "halka_aciklik_sonrasi",
+    "sirket_maliyeti",
+    "fiyat",
+)
+
+
+def save_izahname(session: Session, document_id: str, summary: IzahnameOzeti) -> None:
+    _replace(session, document_id, ["izahname_yapi", "izahname_gelir", "izahname_plan"])
+    structure = {name: getattr(summary.yapi, name) for name in _STRUCTURE_FIELDS}
+    _add(session, document_id, "izahname_yapi", 0, _STRUCTURE_LABEL, structure)
+    if summary.gelir is not None:
+        income = {"brut": summary.gelir.brut, "net": summary.gelir.net}
+        _add(session, document_id, "izahname_gelir", 0, "Halka arz geliri", income)
+    for position, plan in enumerate(summary.plan):
+        values = {"oran_alt": plan.oran_alt, "oran_ust": plan.oran_ust}
+        _add(session, document_id, "izahname_plan", position, plan.amac, values)
+
+
+def load_izahname(session: Session, document_id: str) -> IzahnameOzeti | None:
+    """The stored summary of a prospectus, or None if nothing was saved for this document."""
+    structure_rows = _records(session, document_id, "izahname_yapi")
+    if not structure_rows:
+        return None
+    v = structure_rows[0][1]
+    yapi = HalkaArzYapisi(
+        sermaye_artirimi=v["sermaye_artirimi"],
+        toplam=v["toplam"],
+        **{
+            name: v.get(name)
+            for name in _STRUCTURE_FIELDS
+            if name not in ("sermaye_artirimi", "toplam")
+        },
+    )
+    income_rows = _records(session, document_id, "izahname_gelir")
+    income = None
+    if income_rows:
+        g = income_rows[0][1]
+        income = FonGeliri(brut=g.get("brut"), net=g["net"])
+    plans = [
+        FonKullanimPlani(amac=r.label, oran_alt=p["oran_alt"], oran_ust=p.get("oran_ust"))
+        for r, p in _records(session, document_id, "izahname_plan")
+    ]
+    return IzahnameOzeti(yapi=yapi, gelir=income, plan=plans)
 
 
 # --- LLM call log --------------------------------------------------------------------

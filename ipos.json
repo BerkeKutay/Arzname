@@ -70,6 +70,15 @@
       "plan_page": 3,
       "usage_page": 5,
       "income_page": 5
+    },
+    "izahname": {
+      "id": "4028328c9f52dc3f019f71757a0a15d4",
+      "pages": [
+        28,
+        29,
+        30
+      ],
+      "scanned": true
     }
   },
   {
@@ -89,6 +98,15 @@
       "plan_page": 4,
       "usage_page": 4,
       "income_page": 3
+    },
+    "izahname": {
+      "id": "4028328c9f52dc40019fd7eb4af2321e",
+      "pages": [
+        34,
+        35,
+        36
+      ],
+      "scanned": false
     }
   }
 ]
