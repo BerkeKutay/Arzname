@@ -1,0 +1,62 @@
+{
+  "_comment": "HELD-OUT set 2 (CITAS, broker Tera Yatırım): written by Claude from the TEXT LAYER BEFORE the first model run; extractors and prompts frozen since the ALBTN fix. Cells copied as printed. To be hand-checked by Berke. Plan shares and usage are both on page 4 (income is on page 3, so gelir is None). The usage rows 'Yurt İçi Yeni Depo' and 'GES' print '-' (nothing used) and are NOT in the key; the 'remaining' amount exists only as a total outside the table.",
+  "ipo": "CITAS",
+  "kind": "fund",
+  "belge_id": "4028328da17e515f01a1ac2e3b1f0547",
+  "plan_sayfa": 4,
+  "usage_sayfa": 4,
+  "plan": {
+    "plan_satirlari": [
+      {
+        "amac": "İşletme Sermayesinin Güçlendirilmesi",
+        "oran": "%30 – %40",
+        "alinti": "İşletme Sermayesinin Güçlendirilmesi %30 – %40"
+      },
+      {
+        "amac": "Yurt İçi Yeni Şube Yatırımları ile Diğer Alternatif Yatırım Fırsatlarının Değerlendirilmesi",
+        "oran": "%30 – %40",
+        "alinti": "Yurt İçi Yeni Şube Yatırımları ile Diğer Alternatif Yatırım Fırsatlarının Değerlendirilmesi %30 – %40"
+      },
+      {
+        "amac": "Yurt İçi Yeni Depo Yatırımları",
+        "oran": "%10 – %20",
+        "alinti": "Yurt İçi Yeni Depo Yatırımları %10 – %20"
+      },
+      {
+        "amac": "GES Yatırımı",
+        "oran": "%10 – %20",
+        "alinti": "GES Yatırımı %10 – %20"
+      }
+    ],
+    "gelir": null
+  },
+  "usage": {
+    "birim_metni": "TL",
+    "satirlar": [
+      {
+        "amac": "İşletme Sermayesinin Güçlendirilmesi",
+        "pay": null,
+        "toplam": "642.406.050 – 856.541.400",
+        "kullanilan": "846.992.905",
+        "kalan": null,
+        "alinti": "İşletme Sermayesinin Güçlendirilmesi 642.406.050 – 856.541.400 846.992.905"
+      },
+      {
+        "amac": "Yurt İçi Yeni Şube Yatırımları ile Diğer Alternatif Yatırım Fırsatlarının Değerlendirilmesi",
+        "pay": null,
+        "toplam": "642.406.050 – 856.541.400",
+        "kullanilan": "47.655.000",
+        "kalan": null,
+        "alinti": "Yurt İçi Yeni Şube Yatırımları ile Diğer Alternatif Yatırım Fırsatlarının Değerlendirilmesi 642.406.050 – 856.541.400 47.655.000"
+      }
+    ],
+    "toplam_satiri": {
+      "amac": "TOPLAM",
+      "pay": null,
+      "toplam": "2.141.353.500",
+      "kullanilan": "894.647.905",
+      "kalan": null,
+      "alinti": "TOPLAM 2.141.353.500 894.647.905"
+    }
+  }
+}

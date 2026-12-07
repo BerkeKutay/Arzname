@@ -115,3 +115,12 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
 - [x] `mlflow` added. `evaluation/tracking.py` (`log_run`) + `run_eval.py` logs every run (tag `dev` / `heldout`, params: model + prompt files, metrics per document and overall, artifacts: table + detail JSON). Local only: `data/mlflow.db`, `mlruns/` (git-ignored). View: `uv run mlflow ui --backend-store-uri sqlite:///data/mlflow.db`.
 - First logged runs: dev 388/393 = 98.7% (0 wrong); heldout (ALBTN, after the Baz Yıl fix) 66/86 = 76.7% (realization crashes, limit #2). Not a clean held-out number.
 - Open: CLAUDE.md "Mevcut durum" update (DB + MLflow done); a 5th IPO for a clean held-out test; limits #2–#4; GitHub Actions CI; Berke's hand-check of gold files; rotate Gemini key.
+
+## Held-out IPO 2: CITAS (Çitlekçi Mağazacılık, FTR by Tera Yatırım) — clean test (2026-12-07)
+- Documents (all on KAP, found by neighbour-id scan 1644755–1644791 + web search): prospectus 1644757; FTR 1644777 (4028328d9f52dddc019fd80b4e740b56, text-layer PDF, 58 pages, key table page 41 = the finder's top page); fund usage report 05.11.2026 (4028328da17e515f01a1ac2e3b1f0547, 5 pages, table on p. 4); realization reports 30.06 (4028328c9f52dc4001a03d89e5424a2b) and 30.09 (4028328da17e515f01a1ac2e3b1f0547 is the fund one; realization 30.09 = 4028328da17e515f01a1ac2c4eea04e7, table p. 5).
+- Frozen run, one time: **15/71 = 21.1%**, 0 wrong, 0 advice violations (`eval/results/heldout_citas.md`, MLflow tag heldout, files param = the three CITAS files).
+  - Realization: 15/15 (100%).
+  - FTR: CRASH, 0/40: the model returned the historical columns with date headers ("31.12.2023") and `_year` raises. Same class as ISVEA "Uç Değer" and ALBTN "Baz Yıl" (header column that is not a forecast year), now the 3rd IPO.
+  - Fund: CRASH, 0/16: an unused usage row prints "-" and `parse_tr_number("- ")` raises. 1st IPO. Also: plan shares/usage on p. 4 but income on p. 3 (like ALBTN limit #4: 2nd IPO).
+- Finder worked on CITAS (page 41 first) but failed on ALBTN.
+- Pending decision (Berke): fix the header-column class (3 IPOs) and the income-on-another-page class (2 IPOs); leave the "-" cell for now (1 IPO).

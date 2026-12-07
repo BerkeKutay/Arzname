@@ -185,7 +185,12 @@ def main() -> None:
     run_id = log_run(
         tracking_uri=DEFAULT_URI,
         tag=tag,
-        params={"model": model, "provider": settings.llm_provider, "prompts": ", ".join(prompts)},
+        params={
+            "model": model,
+            "provider": settings.llm_provider,
+            "prompts": ", ".join(prompts),
+            "files": ", ".join(str(r["name"]) for r in rows),
+        },
         rows=rows,
         advice_violations=advice,
         artifacts=[out, report],

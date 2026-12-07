@@ -1,0 +1,52 @@
+{
+  "_comment": "HELD-OUT set 2 (CITAS, broker Tera Yatırım): written by Claude from the TEXT LAYER BEFORE the first model run; extractors and prompts frozen since the ALBTN fix. Cells copied as printed. To be hand-checked by Berke. Only the annual forecast '31.12.2026 (T)' is printed; mapped to `tahmin` as for ALBTN.",
+  "ipo": "CITAS",
+  "kind": "realization",
+  "belge_id": "4028328da17e515f01a1ac2c4eea04e7",
+  "sayfa": 5,
+  "olcek_birim_metni": "TL",
+  "kosul": null,
+  "donem": "01.01-30.09.2026",
+  "satirlar": [
+    {
+      "kalem": "Hasılat",
+      "tahmin": "11.655.492.785",
+      "gerceklesen": "8.089.022.639",
+      "oran": "%69,40",
+      "yillik_tahmin": null,
+      "alinti": "Hasılat 11.655.492.785 8.089.022.639 %69,40"
+    },
+    {
+      "kalem": "Satışların maliyeti",
+      "tahmin": "8.166.028.119",
+      "gerceklesen": "5.448.937.544",
+      "oran": "%66,73",
+      "yillik_tahmin": null,
+      "alinti": "Satışların maliyeti 8.166.028.119 5.448.937.544 %66,73"
+    },
+    {
+      "kalem": "Brüt kâr",
+      "tahmin": "3.489.464.666",
+      "gerceklesen": "2.640.085.095",
+      "oran": "%75,66",
+      "yillik_tahmin": null,
+      "alinti": "Brüt kâr 3.489.464.666 2.640.085.095 %75,66"
+    },
+    {
+      "kalem": "Faaliyet giderleri",
+      "tahmin": "1.703.063.967",
+      "gerceklesen": "1.471.418.868",
+      "oran": "%86,40",
+      "yillik_tahmin": null,
+      "alinti": "Faaliyet giderleri 1.703.063.967 1.471.418.868 %86,40"
+    },
+    {
+      "kalem": "FAVÖK",
+      "tahmin": "1.786.400.699",
+      "gerceklesen": "1.336.953.874",
+      "oran": "%74,84",
+      "yillik_tahmin": null,
+      "alinti": "FAVÖK 1.786.400.699 1.336.953.874 %74,84"
+    }
+  ]
+}

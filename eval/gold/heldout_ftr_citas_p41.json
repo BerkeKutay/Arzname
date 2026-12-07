@@ -1,0 +1,105 @@
+{
+  "_comment": "HELD-OUT set 2 (CITAS, broker Tera Yatırım): written by Claude from the TEXT LAYER BEFORE the first model run; extractors and prompts frozen since the ALBTN fix. Cells copied as printed. To be hand-checked by Berke. Historical columns 31.12.2023-2025 and 'Terminal Dönem' are not forecasts and are left out of the key.",
+  "ipo": "CITAS",
+  "kind": "ftr",
+  "belge_id": "4028328d9f52dddc019fd80b4e740b56",
+  "sayfa": 41,
+  "birim_metni": "Milyon TL",
+  "yillar": [
+    "2026 B",
+    "2027 B",
+    "2028 B",
+    "2029 B",
+    "2030B"
+  ],
+  "satirlar": [
+    {
+      "kalem": "Satış Gelirleri",
+      "degerler": [
+        "11.655",
+        "16.399",
+        "21.203",
+        "25.848",
+        "30.157"
+      ],
+      "alinti": "Satış Gelirleri 11.655 16.399 21.203 25.848 30.157"
+    },
+    {
+      "kalem": "Satışların Maliyeti",
+      "degerler": [
+        "8.166",
+        "11.490",
+        "14.855",
+        "18.109",
+        "21.128"
+      ],
+      "alinti": "Satışların Maliyeti 8.166 11.490 14.855 18.109 21.128"
+    },
+    {
+      "kalem": "Brüt Kar Marjı %",
+      "degerler": [
+        "29,9%",
+        "29,9%",
+        "29,9%",
+        "29,9%",
+        "29,9%"
+      ],
+      "alinti": "Brüt Kar Marjı % 29,9% 29,9% 29,9% 29,9% 29,9%"
+    },
+    {
+      "kalem": "Faaliyet Giderleri",
+      "degerler": [
+        "1.703",
+        "2.396",
+        "3.098",
+        "3.777",
+        "4.406"
+      ],
+      "alinti": "Faaliyet Giderleri 1.703 2.396 3.098 3.777 4.406"
+    },
+    {
+      "kalem": "FAVÖK",
+      "degerler": [
+        "1.786",
+        "2.513",
+        "3.250",
+        "3.962",
+        "4.622"
+      ],
+      "alinti": "FAVÖK 1.786 2.513 3.250 3.962 4.622"
+    },
+    {
+      "kalem": "FAVÖK Marjı %",
+      "degerler": [
+        "15,3%",
+        "15,3%",
+        "15,3%",
+        "15,3%",
+        "15,3%"
+      ],
+      "alinti": "FAVÖK Marjı % 15,3% 15,3% 15,3% 15,3% 15,3%"
+    },
+    {
+      "kalem": "Amortisman",
+      "degerler": [
+        "164",
+        "218",
+        "268",
+        "314",
+        "353"
+      ],
+      "alinti": "Amortisman 164 218 268 314 353"
+    },
+    {
+      "kalem": "Faaliyet Karı",
+      "degerler": [
+        "1.623",
+        "2.295",
+        "2.981",
+        "3.648",
+        "4.269"
+      ],
+      "alinti": "Faaliyet Karı 1.623 2.295 2.981 3.648 4.269"
+    }
+  ]
+}
