@@ -2,7 +2,7 @@
 
 Real LLM calls (free tier). A document that is already `dogrulandi` or `elle_bakilacak` is
 skipped unless --force is given. Status, attempts and problems of every document are stored.
-Usage: uv run python scripts/extract_to_db.py [--only ISVEA ...] [--force]
+Usage: uv run python scripts/extract_to_db.py [--only ISVEA ...] [--kinds izahname ...] [--force]
 (The database must exist: uv run alembic upgrade head)
 """
 
@@ -21,6 +21,7 @@ from arzname.extract.izahname import extract_summary
 from arzname.extract.retry import run_with_retries
 from arzname.llm.client import RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
+from arzname.parse.ocr import ocr_page, tesseract_runner
 from arzname.parse.pdf import parse_pdf, render_page_png
 from arzname.sources.kap import KapDownloader
 from arzname.status import Durum
@@ -136,12 +137,19 @@ def do_izahname(
     if spec.get("scanned"):
         images = {n: render_page_png(pdf, n) for n in numbers}
         texts = {n: "" for n in numbers}
+        runner = tesseract_runner(Path("data/tessdata"))  # local OCR, cached on disk
+        ocr = {
+            n: ocr_page(pdf, n, Path("data/ocr") / f"izahname_{doc_id}", runner) for n in numbers
+        }
     else:
         images = None
+        ocr = None
         pages = parse_pdf(pdf).pages
         texts = {n: pages[n - 1].text for n in numbers}
     run = run_with_retries(
-        lambda: extract_summary(pages=texts, images=images, belge_id=doc_id, **common),
+        lambda: extract_summary(
+            pages=texts, images=images, ocr_pages=ocr, belge_id=doc_id, **common
+        ),
         lambda r: r.problems,
     )
     if run.result and run.result.summary:
@@ -160,6 +168,7 @@ STEPS = {
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", nargs="*", default=[], help="tickers")
+    parser.add_argument("--kinds", nargs="*", default=[], help="only these document kinds")
     parser.add_argument("--force", action="store_true", help="run again, also finished documents")
     args = parser.parse_args()
 
@@ -181,6 +190,8 @@ def main() -> None:
                 continue
             ipo = get_or_create_ipo(session, ticker, entry["company"], entry["broker"])
             for kind, step in STEPS.items():
+                if args.kinds and kind not in args.kinds:
+                    continue
                 spec = entry.get(kind)
                 if spec is None:  # not every IPO has every document in ipos.json
                     continue

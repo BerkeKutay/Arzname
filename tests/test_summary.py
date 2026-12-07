@@ -180,3 +180,17 @@ def test_missing_izahname_is_stated() -> None:
     assert (
         "## İzahname: halka arz yapısı ve fon kullanım planı\n\nBu belge türünden veri yok." in text
     )
+
+
+def test_izahname_that_failed_its_checks_carries_a_visible_caution() -> None:
+    from arzname.schemas.izahname import HalkaArzYapisi, IzahnameOzeti
+
+    adet = d("1000", "adet", "bir", "IZID", 30)
+    izahname = IzahnameOzeti(yapi=HalkaArzYapisi(sermaye_artirimi=adet, toplam=adet))
+    names = {"IZID": "İzahname"}
+    failed = build_summary(
+        data(izahname=izahname, belge_adlari=names, izahname_kontrolden_gecti=False)
+    )
+    passed = build_summary(data(izahname=izahname, belge_adlari=names))
+    assert "Dikkat: Bu bölümdeki bazı değerler otomatik kontrollerden geçmedi" in failed
+    assert "Dikkat:" not in passed

@@ -42,6 +42,7 @@ class IpoData:
     kullanim: list[FonKullanimDurumu] = field(default_factory=list)
     gelir: FonGeliri | None = None
     izahname: IzahnameOzeti | None = None
+    izahname_kontrolden_gecti: bool = True  # False: some values failed the automatic checks
     belgeler_arasi_eslesen: list[str] = field(default_factory=list)
     notlar: list[Problem] = field(default_factory=list)  # every problem found by the checks
 
@@ -122,11 +123,23 @@ def _izahname_section(data: IpoData) -> tuple[list[str], list[Problem]]:
         return [NO_DATA], []
     names = data.belge_adlari
     y = summary.yapi
+    caution = (
+        []
+        if data.izahname_kontrolden_gecti
+        else [
+            "Dikkat: Bu bölümdeki bazı değerler otomatik kontrollerden geçmedi; "
+            "ayrıntı için Kontrol notlarına bakın.",
+            "",
+        ]
+    )
     count = f"sermaye artırımı {tr_amount(y.sermaye_artirimi.deger)} adet"
     if y.ortak_satisi is not None:
         count += f", ortak satışı {tr_amount(y.ortak_satisi.deger)} adet"
     count += f", toplam {tr_amount(y.toplam.deger)} adet"
-    lines = [f"- Halka arz edilen paylar: {count} ({_source(y.toplam.kaynak, names)})"]
+    lines = [
+        *caution,
+        f"- Halka arz edilen paylar: {count} ({_source(y.toplam.kaynak, names)})",
+    ]
     if y.fiyat is not None:
         lines.append(
             f"- Belgede yazan satış fiyatı: {tr_amount(y.fiyat.deger)} {y.fiyat.birim} "

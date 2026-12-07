@@ -21,6 +21,10 @@ REQUEST_TIMEOUT_MS = 120_000
 _RATE_LIMITED = 429  # HTTP status "too many requests"
 
 
+class EmptyAnswerError(TransientProviderError, ValueError):
+    """Gemini sent no text (for example finish reason RECITATION). A new request may work."""
+
+
 class GeminiProvider:
     name = "gemini"
 
@@ -53,7 +57,7 @@ class GeminiProvider:
                 raise TransientProviderError(f"Gemini rate limit: {error}") from error
             raise  # other 4xx errors (bad request, bad key) will not fix themselves
         if not response.text:
-            raise ValueError("Gemini returned an empty answer")
+            raise EmptyAnswerError("Gemini returned an empty answer")
         usage = response.usage_metadata
         if usage is None:
             raise ValueError("Gemini returned no token counts, the cost log would be wrong")

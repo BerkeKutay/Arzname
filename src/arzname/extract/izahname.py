@@ -149,10 +149,11 @@ def extract_summary(
     model: str,
     pages: Mapping[int, str],
     images: Mapping[int, bytes] | None = None,
+    ocr_pages: Mapping[int, str] | None = None,
     belge_id: str,
     log_path: Path,
     prices: Mapping[str, ModelPrice],
-    prompt_version: int = 3,
+    prompt_version: int = 4,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> SummaryExtraction:
@@ -160,7 +161,8 @@ def extract_summary(
 
     Text-layer document: `pages` holds the page texts. Scanned document: pass `images`
     (page number to PNG) and the pages are read by the vision model; `pages` is then only
-    used for its page numbers and may hold OCR text, which is not trusted for quotes.
+    used for its page numbers. Pass the Tesseract text as `ocr_pages` to also check that the
+    long numbers are on the page (the quote cannot be checked on a scanned page).
     """
     answers = [
         (
@@ -188,5 +190,10 @@ def extract_summary(
             None, [Problem("summary_not_found", "Özet sayfalarında pay adetleri bulunamadı")]
         )
     return SummaryExtraction(
-        summary, summary_problems(summary, dict(pages) if images is None else None)
+        summary,
+        summary_problems(
+            summary,
+            dict(pages) if images is None else None,
+            dict(ocr_pages) if ocr_pages is not None else None,
+        ),
     )

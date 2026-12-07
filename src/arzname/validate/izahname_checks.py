@@ -1,13 +1,59 @@
 """Consistency checks for the offering summary. Arithmetic is done here, with Decimal."""
 
+import re
+
 from arzname.schemas import Deger
 from arzname.schemas.izahname import IzahnameOzeti
 from arzname.validate.checks import Problem, number_in_quote
 from arzname.validate.checks import value_problems as _page_problems
 from arzname.validate.fon_checks import plan_range_problems
 
+_TOKEN = re.compile(r"\d[\d.,]*")
+MIN_OCR_DIGITS = 4  # shares and amounts are long and OCR reads them well; % values are short
 
-def summary_problems(summary: IzahnameOzeti, pages: dict[int, str] | None) -> list[Problem]:
+
+def _digits(text: str) -> str:
+    return "".join(ch for ch in text if ch.isdigit())
+
+
+def ocr_problems(summary: IzahnameOzeti, ocr_pages: dict[int, str]) -> list[Problem]:
+    """A scanned page is read by the vision model, which cannot be checked against a text
+    layer. Tesseract's text is the second witness: every long number (share counts, amounts)
+    must also appear in the OCR text of the summary pages. A garbled OCR gives a false
+    alarm, which is the safe direction: the document goes to manual review. Short numbers
+    (percentages) are not checked: OCR often garbles them."""
+    y, g = summary.yapi, summary.gelir
+    values = [
+        y.sermaye_artirimi,
+        y.ortak_satisi,
+        y.toplam,
+        y.sirket_maliyeti,
+        y.fiyat,
+        g.brut if g else None,
+        g.net if g else None,
+    ]
+    # The number may sit in a table that OCR garbles but also in a sentence of a neighbouring
+    # summary page, so all given pages count as witnesses; an invented number is on none.
+    found = {_digits(t) for text in ocr_pages.values() for t in _TOKEN.findall(text)}
+    problems: list[Problem] = []
+    for value in values:
+        if value is None or len(_digits(str(value.deger))) < MIN_OCR_DIGITS:
+            continue
+        if _digits(str(value.deger)) not in found:
+            problems.append(
+                Problem(
+                    "number_not_in_ocr",
+                    f"{value.deger} sayısı özet sayfalarının OCR metninde yok",
+                )
+            )
+    return problems
+
+
+def summary_problems(
+    summary: IzahnameOzeti,
+    pages: dict[int, str] | None,
+    ocr_pages: dict[int, str] | None = None,
+) -> list[Problem]:
     """Source checks for every value, then: the shares add up, and gross - cost = net.
 
     `pages` maps a page number to its text. For a scanned document read from page images
@@ -75,4 +121,6 @@ def summary_problems(summary: IzahnameOzeti, pages: dict[int, str] | None) -> li
         if plan.oran_ust is not None:
             problems += value_problems(plan.oran_ust, pages)
     problems += plan_range_problems(summary.plan)
+    if pages is None and ocr_pages is not None:
+        problems += ocr_problems(summary, ocr_pages)
     return problems

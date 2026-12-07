@@ -11,6 +11,7 @@ from arzname.config import get_settings
 from arzname.extract.izahname import extract_summary
 from arzname.llm.client import RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
+from arzname.parse.ocr import ocr_page, tesseract_runner
 from arzname.parse.pdf import parse_pdf, render_page_png
 
 LOG_PATH = Path("data/llm_calls.jsonl")
@@ -26,8 +27,17 @@ def main() -> None:
 
     settings = get_settings()
     provider = RetryingProvider(create_gemini_provider(settings))
+    runner = tesseract_runner(Path("data/tessdata"))
     pdf = Path(f"data/raw/attachment/{args.attachment_id}.pdf")
     images = {n: render_page_png(pdf, n) for n in args.pages} if args.scanned else None
+    ocr = (
+        {
+            n: ocr_page(pdf, n, Path(f"data/ocr/izahname_{args.attachment_id}"), runner)
+            for n in args.pages
+        }
+        if args.scanned
+        else None
+    )
     pages = (
         {n: "" for n in args.pages}
         if args.scanned
@@ -38,6 +48,7 @@ def main() -> None:
         model=args.model or settings.llm_model_extract,
         pages=pages,
         images=images,
+        ocr_pages=ocr,
         belge_id=args.attachment_id,
         log_path=LOG_PATH,
         prices={},

@@ -188,3 +188,15 @@ def test_fit_quote_keeps_the_number_and_stays_an_exact_piece() -> None:
     cut = fit_quote(text, "49.000.000")
     assert len(cut) <= 200 and "49.000.000" in cut and cut in text
     assert fit_quote("kısa 5 metin", "5") == "kısa 5 metin"
+
+
+def test_a_long_number_missing_from_the_ocr_text_is_reported() -> None:
+    from arzname.validate.izahname_checks import summary_problems
+
+    summary = build_summary([(34, page34()), (35, page35())], DOC)
+    assert summary is not None
+    ocr = {34: "2.211.000.000 2.095.446.697 115.553.303", 35: "30.000.000 36.500.000"}
+    codes = [p.code for p in summary_problems(summary, None, ocr)]
+    assert codes == ["number_not_in_ocr"]  # 6.500.000 is nowhere in the OCR text
+    ocr[35] += " 6.500.000"
+    assert summary_problems(summary, None, ocr) == []

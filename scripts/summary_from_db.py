@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from arzname.analysis.summary import IpoData, build_summary
+from arzname.status import Durum
 from arzname.store.db import make_engine
 from arzname.store.models import Document, Ipo
 from arzname.store.repo import load_ftr, load_fund, load_izahname, load_realization
@@ -55,6 +56,9 @@ def main() -> None:
             kullanim=fund.usage,
             gelir=fund.income,
             izahname=izahname,
+            izahname_kontrolden_gecti=(
+                "izahname" not in docs or docs["izahname"].status == Durum.DOGRULANDI.value
+            ),
             belgeler_arasi_eslesen=cross.matched,
             notlar=[*stored, *cross.problems],
         )
