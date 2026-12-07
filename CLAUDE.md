@@ -223,7 +223,14 @@ Süreler haftada 10–15 saat varsayımıyla.
 
 ## 12. Mevcut durum
 
-**Faz:** 0 — Hazırlık (Hafta 1 tamamlandı, sıradaki: Hafta 2)
+**Faz:** 1 — Tek halka arz uçtan uca (büyük ölçüde tamam; izahname çıkarımı kaldı)
+
+**Yapılanlar (özet)**
+- FTR, varsayım gerçekleşme ve fon kullanım çıkarıcıları (Gemini ücretsiz katman, vision + OCR), doğrulayıcılar, tavsiye dili taraması.
+- Veritabanı katmanı: SQLAlchemy + Alembic + SQLite (`data/arzname.db`); her değer kaynak sütunlarıyla (CHECK kısıtlı) saklanıyor.
+- Değerlendirme: altın set + MLflow (`eval/`); geliştirme setinde %98,5; hiç ayarlanmamış iki halka arzda (ALBTN, CITAS) temiz sonuç %27,9 ve %21,1, yanlış rakam 0. Bilinen sınırlar `notes/todo.md`'de.
+- Durma kuralı: çıkarıcılar donduruldu; bir hata ancak ≥2 halka arzda görülürse düzeltilir. Çıkaramadığı belge `elle_bakilacak` olur (tasarım gereği).
+- Sıradaki: izahname çıkarımı, GitHub Actions CI, KAP/MKK koşulları.
 
 **Hafta 1 görevleri**
 - [x] Repo iskeleti: `uv init`, klasör yapısı (§5), `ruff`, `pytest`, `.env.example`, `.gitignore` (`data/`, `.env`, `mlruns/`)
