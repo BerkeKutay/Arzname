@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from arzname.analysis.fon import compare_fund, describe_fund
 from arzname.analysis.format import tr, tr_amount
 from arzname.analysis.gerceklesme import compare, describe
+from arzname.analysis.izahname import compare_prospectus_to_fund, describe_change, describe_net
 from arzname.schemas import (
     Deger,
     FonGeliri,
@@ -19,6 +20,7 @@ from arzname.schemas import (
     Gerceklesme,
     Kaynak,
 )
+from arzname.schemas.izahname import IzahnameOzeti
 from arzname.validate.checks import Problem
 
 NO_DATA = "Bu belge türünden veri yok."
@@ -39,6 +41,7 @@ class IpoData:
     planlar: list[FonKullanimPlani] = field(default_factory=list)
     kullanim: list[FonKullanimDurumu] = field(default_factory=list)
     gelir: FonGeliri | None = None
+    izahname: IzahnameOzeti | None = None
     belgeler_arasi_eslesen: list[str] = field(default_factory=list)
     notlar: list[Problem] = field(default_factory=list)  # every problem found by the checks
 
@@ -113,15 +116,81 @@ def _fund_section(data: IpoData) -> tuple[list[str], list[Problem]]:
     return lines, result.problems
 
 
+def _izahname_section(data: IpoData) -> tuple[list[str], list[Problem]]:
+    summary = data.izahname
+    if summary is None:
+        return [NO_DATA], []
+    names = data.belge_adlari
+    y = summary.yapi
+    count = f"sermaye artırımı {tr_amount(y.sermaye_artirimi.deger)} adet"
+    if y.ortak_satisi is not None:
+        count += f", ortak satışı {tr_amount(y.ortak_satisi.deger)} adet"
+    count += f", toplam {tr_amount(y.toplam.deger)} adet"
+    lines = [f"- Halka arz edilen paylar: {count} ({_source(y.toplam.kaynak, names)})"]
+    if y.fiyat is not None:
+        lines.append(
+            f"- Belgede yazan satış fiyatı: {tr_amount(y.fiyat.deger)} {y.fiyat.birim} "
+            f"({_source(y.fiyat.kaynak, names)})"
+        )
+    for label, value in (
+        ("halka arz öncesi", y.halka_aciklik_oncesi),
+        ("halka arz sonrası", y.halka_aciklik_sonrasi),
+    ):
+        if value is not None:
+            lines.append(
+                f"- Halka arz edilen payların sermayeye oranı, {label}: %{tr(value.deger)} "
+                f"({_source(value.kaynak, names)})"
+            )
+    if summary.gelir is not None:
+        g = summary.gelir
+        parts = [f"brüt {tr_amount(g.brut.deger)} {g.brut.birim}"] if g.brut else []
+        parts.append(f"net {tr_amount(g.net.deger)} {g.net.birim}")
+        lines.append(
+            f"- Şirketin beklenen halka arz geliri: {', '.join(parts)} "
+            f"({_source(g.net.kaynak, names)})"
+        )
+    for plan in summary.plan:
+        high = plan.oran_ust.deger if plan.oran_ust is not None else plan.oran_alt.deger
+        share = (
+            f"%{tr(plan.oran_alt.deger)}"
+            if high == plan.oran_alt.deger
+            else f"%{tr(plan.oran_alt.deger)}-{tr(high)}"
+        )
+        lines.append(
+            f"- Planlanan fon kullanımı: {plan.amac}, {share} "
+            f"({_source(plan.oran_alt.kaynak, names)})"
+        )
+
+    problems: list[Problem] = []
+    if data.gelir is not None and data.kullanim:
+        result = compare_prospectus_to_fund(summary, data.planlar, data.kullanim, data.gelir)
+        by_name = {r.amac: r for r in data.kullanim}
+        lines += ["", "Fon kullanım raporuyla karşılaştırma (izahnamedeki plana göre):", ""]
+        for item in result.kullanim.items:
+            source = _source(by_name[item.amac].kullanilan.kaynak, names)
+            lines.append(f"- {describe_fund(item)} ({source})")
+        for change in result.degisimler:
+            lines.append(f"- {describe_change(change)}")
+        if result.net is not None:
+            lines.append(f"- {describe_net(result.net)}")
+        problems = [*result.kullanim.problems, *result.problems]
+    return lines, problems
+
+
 def build_summary(data: IpoData) -> str:
     fund_lines, fund_problems = _fund_section(data)
-    notes = [*data.notlar, *fund_problems]
+    izahname_lines, izahname_problems = _izahname_section(data)
+    notes = [*data.notlar, *fund_problems, *izahname_problems]
     cross = ", ".join(data.belgeler_arasi_eslesen) or "karşılaştırılan ortak kalem yok"
 
     out = [
         f"# {data.sirket} — halka arz belgeleri özeti",
         "",
         DISCLAIMER,
+        "",
+        "## İzahname: halka arz yapısı ve fon kullanım planı",
+        "",
+        *izahname_lines,
         "",
         "## Fiyat tespit raporu: yıllık tahminler",
         "",

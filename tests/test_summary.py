@@ -142,3 +142,41 @@ def test_day_rows_show_no_currency() -> None:
     ftr = [FtrTahmini(kalem="Ort. Ödeme Süresi (Gün)", yil=2026, deger=d("40", "gün", "bir"))]
     text = build_summary(data(ftr=ftr))
     assert "| Ort. Ödeme Süresi (Gün) | 40 |" in text
+
+
+def test_izahname_section_with_comparison_has_sources_and_no_advice_words() -> None:
+    from arzname.schemas.izahname import HalkaArzYapisi, IzahnameOzeti
+
+    adet = d("1000", "adet", "bir", "IZID", 30)
+    izahname = IzahnameOzeti(
+        yapi=HalkaArzYapisi(
+            sermaye_artirimi=adet,
+            toplam=adet,
+            fiyat=d("38.6", "TL", "bir", "IZID", 30),
+            halka_aciklik_sonrasi=d("28", "%", "bir", "IZID", 30),
+        ),
+        gelir=FonGeliri(net=d("1400000000", "TL", "bir", "IZID", 28)),
+        plan=[
+            FonKullanimPlani(
+                amac="Borç azaltma",
+                oran_alt=d("20", "%", "bir", "IZID", 30),
+                oran_ust=d("30", "%", "bir", "IZID", 30),
+            )
+        ],
+    )
+    text = build_summary(
+        data(izahname=izahname, belge_adlari={"IZID": "İzahname", "FONID": "Fon raporu"})
+    )
+    assert "## İzahname: halka arz yapısı ve fon kullanım planı" in text
+    assert "Belgede yazan satış fiyatı: 38,6 TL (İzahname s. 30)" in text
+    assert "Borç azaltma: planlanan pay %20-30" in text  # compared with the prospectus range
+    assert "izahnamedeki plan %20-30, fon kullanım raporundaki plan %20-25" in text
+    assert "İzahnamede beklenen net gelir 1.400.000.000 TL" in text
+    assert advice_language_problems(text.replace(DISCLAIMER, "")) == []
+
+
+def test_missing_izahname_is_stated() -> None:
+    text = build_summary(data())
+    assert (
+        "## İzahname: halka arz yapısı ve fon kullanım planı\n\nBu belge türünden veri yok." in text
+    )

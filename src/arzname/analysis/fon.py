@@ -9,6 +9,7 @@ import re
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 from difflib import SequenceMatcher
+from typing import Protocol
 
 from arzname.analysis.format import tr, tr_amount
 from arzname.schemas import FonGeliri, FonKullanimDurumu, FonKullanimPlani
@@ -49,9 +50,12 @@ def _similarity(a: str, b: str) -> float:
     return SequenceMatcher(None, _name_key(a), _name_key(b)).ratio()
 
 
-def _pair(
-    plans: list[FonKullanimPlani], rows: list[FonKullanimDurumu]
-) -> list[tuple[FonKullanimPlani, FonKullanimDurumu]]:
+class _Named(Protocol):
+    @property
+    def amac(self) -> str: ...
+
+
+def _pair[A: _Named, B: _Named](plans: list[A], rows: list[B]) -> list[tuple[A, B]]:
     """One-to-one pairs, best similarity first, only above the threshold."""
     scored = sorted(
         (

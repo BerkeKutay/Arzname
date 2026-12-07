@@ -14,11 +14,16 @@ from sqlalchemy.orm import Session
 from arzname.analysis.summary import IpoData, build_summary
 from arzname.store.db import make_engine
 from arzname.store.models import Document, Ipo
-from arzname.store.repo import load_ftr, load_fund, load_realization
+from arzname.store.repo import load_ftr, load_fund, load_izahname, load_realization
 from arzname.validate.checks import Problem
 from arzname.validate.cross_checks import ftr_vs_realization
 
-NAMES = {"izahname": "İzahname", "ftr": "FTR", "realization": "Gerçekleşme raporu", "fund": "Fon kullanım raporu"}
+NAMES = {
+    "izahname": "İzahname",
+    "ftr": "FTR",
+    "realization": "Gerçekleşme raporu",
+    "fund": "Fon kullanım raporu",
+}
 
 
 def main() -> None:
@@ -36,6 +41,7 @@ def main() -> None:
         ftr = load_ftr(session, docs["ftr"].id)
         realization = load_realization(session, docs["realization"].id)
         fund = load_fund(session, docs["fund"].id)
+        izahname = load_izahname(session, docs["izahname"].id) if "izahname" in docs else None
         stored = [
             Problem(p["code"], p["message"]) for d in docs.values() for p in json.loads(d.problems)
         ]
@@ -48,6 +54,7 @@ def main() -> None:
             planlar=fund.plans,
             kullanim=fund.usage,
             gelir=fund.income,
+            izahname=izahname,
             belgeler_arasi_eslesen=cross.matched,
             notlar=[*stored, *cross.problems],
         )
