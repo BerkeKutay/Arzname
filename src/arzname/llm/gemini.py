@@ -50,7 +50,7 @@ class GeminiProvider:
                     temperature=0,  # same answer every time: we copy, we do not create
                 ),
             )
-        except (errors.ServerError, httpx.TimeoutException) as error:
+        except (errors.ServerError, httpx.TransportError) as error:  # incl. timeouts, dropped links
             raise TransientProviderError(f"Gemini temporary error: {error}") from error
         except errors.ClientError as error:
             if error.code == _RATE_LIMITED:

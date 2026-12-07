@@ -17,11 +17,10 @@ from arzname.config import get_settings
 from arzname.extract.fon import extract_income_page, extract_plan_page, extract_usage_page
 from arzname.extract.ftr import extract_ftr_page
 from arzname.extract.gerceklesme import extract_page
-from arzname.extract.izahname import extract_summary
+from arzname.extract.izahname import extract_summary, read_summary_pages
 from arzname.extract.retry import run_with_retries
 from arzname.llm.client import RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
-from arzname.parse.ocr import ocr_page, tesseract_runner
 from arzname.parse.pdf import parse_pdf, render_page_png
 from arzname.sources.kap import KapDownloader
 from arzname.status import Durum
@@ -133,23 +132,9 @@ def do_izahname(
     session: Session, doc_id: str, pdf: Path, spec: dict[str, Any], common: dict[str, Any]
 ) -> None:
     """The offering summary of the prospectus. A scanned PDF is read from page images."""
-    numbers: list[int] = spec["pages"]
-    if spec.get("scanned"):
-        images = {n: render_page_png(pdf, n) for n in numbers}
-        texts = {n: "" for n in numbers}
-        runner = tesseract_runner(Path("data/tessdata"))  # local OCR, cached on disk
-        ocr = {
-            n: ocr_page(pdf, n, Path("data/ocr") / f"izahname_{doc_id}", runner) for n in numbers
-        }
-    else:
-        images = None
-        ocr = None
-        pages = parse_pdf(pdf).pages
-        texts = {n: pages[n - 1].text for n in numbers}
+    inputs = read_summary_pages(pdf, doc_id, spec["pages"], bool(spec.get("scanned")))
     run = run_with_retries(
-        lambda: extract_summary(
-            pages=texts, images=images, ocr_pages=ocr, belge_id=doc_id, **common
-        ),
+        lambda: extract_summary(**inputs, belge_id=doc_id, **common),
         lambda r: r.problems,
     )
     if run.result and run.result.summary:

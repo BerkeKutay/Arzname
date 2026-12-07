@@ -29,8 +29,14 @@ def _lower(text: str) -> str:
     return text.replace("İ", "i").replace("I", "ı").lower()
 
 
+_QUOTED_LABEL = re.compile(r"«[^»]*»")
+
+
 def advice_language_problems(text: str) -> list[Problem]:
-    lowered = _lower(text)
+    """Scan our own wording. A label copied from a document stands between « and » (for
+    example a use-of-proceeds category such as "Yatırım Fırsatlarının Değerlendirilmesi"):
+    it is the company's name for something, not our advice, so it is not scanned."""
+    lowered = _lower(_QUOTED_LABEL.sub(" ", text))
     return [
         Problem("advice_language", f"Yasak tavsiye sözcüğü: {term!r}")
         for term in _FORBIDDEN

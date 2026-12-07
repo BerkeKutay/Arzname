@@ -20,11 +20,20 @@ from typing import Any
 
 from arzname.analysis.summary import DISCLAIMER
 from arzname.config import get_settings
-from arzname.evaluation.score import Flat, GoldDoc, Score, flat_fund, load_gold, score
+from arzname.evaluation.score import (
+    Flat,
+    GoldDoc,
+    Score,
+    flat_fund,
+    flat_izahname,
+    load_gold,
+    score,
+)
 from arzname.evaluation.tracking import DEFAULT_URI, log_run
 from arzname.extract.fon import extract_income_page, extract_plan_page, extract_usage_page
 from arzname.extract.ftr import extract_ftr_page
 from arzname.extract.gerceklesme import extract_page
+from arzname.extract.izahname import extract_summary, read_summary_pages
 from arzname.llm.client import LlmProvider, RetryingProvider
 from arzname.llm.gemini import create_gemini_provider
 from arzname.llm.log import read_calls
@@ -47,6 +56,14 @@ def extract(gold: GoldDoc, pdf: Path, provider: LlmProvider, model: str) -> tupl
         "belge_id": gold.belge_id,
         "log_path": LOG_PATH,
     }
+    if gold.kind == "izahname":
+        summary = extract_summary(
+            **read_summary_pages(pdf, gold.belge_id, gold.pages, gold.raw["scanned"]),
+            prices={},
+            **common,
+        )
+        flat = flat_izahname(summary.summary) if summary.summary else {}
+        return flat, len(summary.problems)
     if gold.kind == "ftr":
         ftr = extract_ftr_page(
             image_png=render_page_png(pdf, gold.pages[0], dpi=200),
@@ -132,7 +149,7 @@ def main() -> None:
             print(f"{path.stem}: CRASH {type(error).__name__}: {error}", flush=True)
         seconds = time.monotonic() - started
         new_calls = read_calls(LOG_PATH)[calls_before:]
-        result: Score = score(gold.values, got)
+        result: Score = score(gold.values, got, gold.absent)
         tokens = (
             f"{sum(c.input_tokens for c in new_calls)}/{sum(c.output_tokens for c in new_calls)}"
         )
@@ -181,7 +198,11 @@ def main() -> None:
         f"Advice-language violations in {len(summaries)} summary files: **{advice}** (target 0).",
         "",
     ]
-    out = Path("eval/results") / ("latest.md" if tag == "dev" else f"{tag}_latest.md")
+    if tag == "dev" and not args.only:
+        out_name = "latest.md"  # the full dev table
+    else:  # a partial run must not overwrite the full table
+        out_name = f"{tag}_{'_'.join(args.only) or 'run'}_latest.md"
+    out = Path("eval/results") / out_name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines), encoding="utf-8")
     report = Path("data/eval") / f"report_{datetime.now(UTC):%Y%m%d_%H%M%S}.json"

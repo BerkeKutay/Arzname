@@ -194,3 +194,11 @@ def test_izahname_that_failed_its_checks_carries_a_visible_caution() -> None:
     passed = build_summary(data(izahname=izahname, belge_adlari=names))
     assert "Dikkat: Bu bölümdeki bazı değerler otomatik kontrollerden geçmedi" in failed
     assert "Dikkat:" not in passed
+
+
+def test_a_label_copied_from_a_document_is_not_scanned_for_advice_words() -> None:
+    from arzname.validate.language import advice_language_problems as scan
+
+    assert scan("Planlanan: «Alternatif Yatırım Fırsatlarının Değerlendirilmesi», %30") == []
+    assert scan("Bu bir fırsat") != []  # our own wording is still scanned
+    assert scan("«ok» ama fırsat") != []

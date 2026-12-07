@@ -1,0 +1,45 @@
+{
+  "_comment": "Written by Claude from the page text/images of the document itself, not from extractor output; cells as printed. To be hand-checked by Berke. CITAS izahname pages 34-36 (text layer). The offer price is not stated in this izahname.",
+  "ipo": "CITAS",
+  "kind": "izahname",
+  "belge_id": "4028328c9f52dc40019fd7eb4af2321e",
+  "pages": [
+    34,
+    35,
+    36
+  ],
+  "scanned": false,
+  "yapi": {
+    "sermaye_artirimi": "30.000.000",
+    "ortak_satisi": "6.500.000",
+    "toplam": "36.500.000",
+    "halka_aciklik_oncesi": "24,33",
+    "halka_aciklik_sonrasi": "20,28",
+    "sirket_maliyeti": "115.553.303"
+  },
+  "gelir": {
+    "brut": "2.211.000.000",
+    "net": "2.095.446.697"
+  },
+  "plan": [
+    {
+      "amac": "İşletme Sermayesinin Güçlendirilmesi",
+      "oran": "30 – 40"
+    },
+    {
+      "amac": "Yurt İçi Yeni Şube Yatırımları ile Diğer Alternatif Yatırım Fırsatlarının Değerlendirilmesi",
+      "oran": "30 – 40"
+    },
+    {
+      "amac": "Yurt İçi Yeni Depo Yatırımları",
+      "oran": "10 – 20"
+    },
+    {
+      "amac": "GES Yatırımı",
+      "oran": "10 – 20"
+    }
+  ],
+  "absent": [
+    "yapi|fiyat"
+  ]
+}

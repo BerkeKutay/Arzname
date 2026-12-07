@@ -44,6 +44,6 @@ def test_empty_gold_gives_no_accuracy_error() -> None:
 @pytest.mark.parametrize("path", sorted(GOLD_DIR.glob("*.json")), ids=lambda p: p.stem)
 def test_every_gold_file_loads_and_has_values(path: Path) -> None:
     gold = load_gold(path)
-    assert gold.kind in {"ftr", "realization", "fund"}
+    assert gold.kind in {"ftr", "realization", "fund", "izahname"}
     assert gold.ipo
     assert len(gold.values) >= 5

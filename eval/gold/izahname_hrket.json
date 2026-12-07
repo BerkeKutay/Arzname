@@ -1,0 +1,42 @@
+{
+  "_comment": "Written by Claude from the page text/images of the document itself, not from extractor output; cells as printed. To be hand-checked by Berke. HRKET izahname part 1, pages 29-32 (scanned). NOT stated as one value: the shareholder-sale total (six sellers are listed one by one), the company's own cost (only the total cost of all parties, 58.955.550, is printed), the gross income, one free-float ratio for all offered shares (the page gives separate ratios: capital increase %20 -> %16,6, sale %5 -> %4,2) and the price.",
+  "ipo": "HRKET",
+  "kind": "izahname",
+  "belge_id": "4028328d8f3f7793018f63519d817521",
+  "pages": [
+    29,
+    30,
+    31,
+    32
+  ],
+  "scanned": true,
+  "yapi": {
+    "sermaye_artirimi": "19.200.000",
+    "toplam": "24.000.000"
+  },
+  "gelir": {
+    "net": "1.294.615.910"
+  },
+  "plan": [
+    {
+      "amac": "Makine, ekipman, tesis ve proje yatırımları",
+      "oran": "%50-60"
+    },
+    {
+      "amac": "Finansal borçluluğun azaltılması",
+      "oran": "%20-25"
+    },
+    {
+      "amac": "Şirket’in işletme sermayesinin güçlendirilmesi",
+      "oran": "%20-25"
+    }
+  ],
+  "absent": [
+    "yapi|ortak_satisi",
+    "yapi|sirket_maliyeti",
+    "yapi|halka_aciklik_oncesi",
+    "yapi|halka_aciklik_sonrasi",
+    "yapi|fiyat",
+    "gelir|brut"
+  ]
+}

@@ -17,6 +17,8 @@ from pydantic import ValidationError
 from arzname.extract.fon import _amount, _ask, _percent, parse_percent_range
 from arzname.llm.client import LlmProvider
 from arzname.llm.log import ModelPrice
+from arzname.parse.ocr import ocr_page, tesseract_runner
+from arzname.parse.pdf import parse_pdf, render_page_png
 from arzname.schemas import Deger, FonGeliri, FonKullanimPlani, Kaynak
 from arzname.schemas.cikti import OzetDegerCikti, OzetSayfasiCikti, PlanSatiriCikti
 from arzname.schemas.izahname import HalkaArzYapisi, IzahnameOzeti
@@ -56,6 +58,28 @@ def _ask_page(**kwargs: Any) -> OzetSayfasiCikti:
 class SummaryExtraction:
     summary: IzahnameOzeti | None  # None if a required item (share counts) was not found
     problems: list[Problem]
+
+
+def read_summary_pages(
+    pdf: Path,
+    belge_id: str,
+    numbers: Sequence[int],
+    scanned: bool,
+    ocr_dir: Path = Path("data/ocr"),
+) -> dict[str, Any]:
+    """The page inputs of `extract_summary` for a PDF: page texts for a text-layer document,
+    page images plus Tesseract text (local, cached on disk) for a scanned one."""
+    if not scanned:
+        pages = parse_pdf(pdf).pages
+        return {"pages": {n: pages[n - 1].text for n in numbers}}
+    runner = tesseract_runner(Path("data/tessdata"))
+    return {
+        "pages": {n: "" for n in numbers},
+        "images": {n: render_page_png(pdf, n) for n in numbers},
+        "ocr_pages": {
+            n: ocr_page(pdf, n, ocr_dir / f"izahname_{belge_id}", runner) for n in numbers
+        },
+    }
 
 
 def fit_quote(text: str, number: str, limit: int = 200) -> str:

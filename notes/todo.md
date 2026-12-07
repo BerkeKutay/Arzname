@@ -169,3 +169,12 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
 - Finding 4, Gemini `RECITATION`: the model refuses (empty answer) when asked to copy long sentences. Prompt v4: quotes at most 80 chars. An empty answer is now a retryable error (`EmptyAnswerError`).
 - Process notes: `--force` re-ran every kind of an IPO, so `extract_to_db.py` now has `--kinds`. Free-tier 429 limits hit during re-runs (per minute); no billing.
 - DB: izahname documents: CITAS `dogrulandi`, HRKET and ALBTN `elle_bakilacak` (one `number_not_in_ocr` each). The summary shows a caution line in the izahname section when the izahname did not pass its checks.
+
+## Izahname gold files (dev set)
+- `eval/gold/izahname_{citas,albtn,hrket}.json`: drafted by Claude from the documents, NOT from extractor output; Berke should hand-check them.
+- Scoring got an `absent` list: values the document does not state. If the extractor returns a value for one of them it counts as wrong.
+- Results (gemini-3.5-flash-lite): CITAS 17/17, ALBTN 13/13, HRKET 11/15 (4 wrong = known limits: shareholder-sale total, company cost, separate free-float ratios). Overall 41/45 = 91%, 0 advice violations.
+- Caveat: this is a dev set (prompt and extractor were tuned on these three IPOs), not a held-out number.
+- A first ALBTN run showed 0 tokens / 12 missing (call never reached the model, cause not found); a re-run was clean. Watch for it.
+- Retry list now includes `httpx.TransportError` (dropped connections on the free tier).
+- Open: hand-check gold files, held-out izahname (new IPO), automatic page finder for the summary pages.

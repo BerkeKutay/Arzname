@@ -170,7 +170,7 @@ def _izahname_section(data: IpoData) -> tuple[list[str], list[Problem]]:
             else f"%{tr(plan.oran_alt.deger)}-{tr(high)}"
         )
         lines.append(
-            f"- Planlanan fon kullanımı: {plan.amac}, {share} "
+            f"- Planlanan fon kullanımı: «{plan.amac}», {share} "
             f"({_source(plan.oran_alt.kaynak, names)})"
         )
 

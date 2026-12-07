@@ -1,0 +1,45 @@
+{
+  "_comment": "Written by Claude from the page text/images of the document itself, not from extractor output; cells as printed. To be hand-checked by Berke. ALBTN izahname part 1, pages 28-30 (scanned, read from the page images). The free float BEFORE the IPO is not stated.",
+  "ipo": "ALBTN",
+  "kind": "izahname",
+  "belge_id": "4028328c9f52dc3f019f71757a0a15d4",
+  "pages": [
+    28,
+    29,
+    30
+  ],
+  "scanned": true,
+  "yapi": {
+    "sermaye_artirimi": "49.000.000",
+    "ortak_satisi": "21.000.000",
+    "toplam": "70.000.000",
+    "halka_aciklik_sonrasi": "28,00",
+    "sirket_maliyeti": "131.207.606",
+    "fiyat": "38,60"
+  },
+  "gelir": {
+    "brut": "1.891.400.000",
+    "net": "1.760.192.394"
+  },
+  "plan": [
+    {
+      "amac": "Araç, Makine ve Ekipman Alımları",
+      "oran": "%10"
+    },
+    {
+      "amac": "Yeni Yatırımların Finanse Edilmesi ve İnşaat Projeleri",
+      "oran": "%60"
+    },
+    {
+      "amac": "İşletme Sermayesi İhtiyacı",
+      "oran": "%20"
+    },
+    {
+      "amac": "Finansal Borçların Azaltılması",
+      "oran": "%10"
+    }
+  ],
+  "absent": [
+    "yapi|halka_aciklik_oncesi"
+  ]
+}

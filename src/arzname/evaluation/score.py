@@ -11,12 +11,18 @@ only the extraction has is "extra" (reported, but it does not change the accurac
 
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from arzname.extract.fon import build_income, build_plan_rows, build_usage_rows
+from arzname.extract.fon import (
+    build_income,
+    build_plan_rows,
+    build_usage_rows,
+    parse_percent_range,
+)
 from arzname.extract.ftr import build_forecasts
 from arzname.extract.gerceklesme import build_rows
 from arzname.schemas import (
@@ -33,6 +39,8 @@ from arzname.schemas.cikti import (
     PlanSayfasiCikti,
     TabloCikti,
 )
+from arzname.schemas.izahname import IzahnameOzeti
+from arzname.utils.numbers import parse_tr_number
 
 
 @dataclass(frozen=True)
@@ -67,8 +75,18 @@ def _cell(value: Deger) -> Cell:
     return Cell(value.deger, value.olcek, value.birim)
 
 
-def score(gold: Flat, got: Flat) -> Score:
-    result = Score(total=len(gold))
+ABSENT = Cell(Decimal(0), "-", "not stated")  # shown as the gold value of an absent key
+
+
+def score(gold: Flat, got: Flat, absent: Sequence[str] = ()) -> Score:
+    """Compare the values. `absent` lists keys the document does NOT state: a value for one of
+    them is wrong (it was invented or computed), no value is correct."""
+    result = Score(total=len(gold) + len(absent))
+    for key in absent:
+        if key in got:
+            result.wrong.append((key, ABSENT, got[key]))
+        else:
+            result.correct.append(key)
     for key, wanted in gold.items():
         if key not in got:
             result.missing.append(key)
@@ -76,7 +94,7 @@ def score(gold: Flat, got: Flat) -> Score:
             result.correct.append(key)
         else:
             result.wrong.append((key, wanted, got[key]))
-    result.extra = [key for key in got if key not in gold]
+    result.extra = [key for key in got if key not in gold and key not in absent]
     return result
 
 
@@ -129,6 +147,52 @@ def flat_fund(
     return flat
 
 
+_STRUCTURE_UNITS = {
+    "sermaye_artirimi": "adet",
+    "ortak_satisi": "adet",
+    "toplam": "adet",
+    "halka_aciklik_oncesi": "%",
+    "halka_aciklik_sonrasi": "%",
+    "sirket_maliyeti": "TL",
+    "fiyat": "TL",
+}
+
+
+def flat_izahname(summary: IzahnameOzeti) -> Flat:
+    flat: Flat = {}
+    for name in _STRUCTURE_UNITS:
+        value = getattr(summary.yapi, name)
+        if value is not None:
+            flat[f"yapi|{name}"] = _cell(value)
+    if summary.gelir is not None:
+        for name in ("brut", "net"):
+            value = getattr(summary.gelir, name)
+            if value is not None:
+                flat[f"gelir|{name}"] = _cell(value)
+    for plan in summary.plan:
+        name = norm_label(plan.amac)
+        flat[f"plan|{name}|alt"] = _cell(plan.oran_alt)
+        if plan.oran_ust is not None:
+            flat[f"plan|{name}|ust"] = _cell(plan.oran_ust)
+    return flat
+
+
+def _gold_izahname(raw: dict[str, Any]) -> tuple[Flat, tuple[str, ...]]:
+    """The key of an izahname: cells as printed ("49.000.000", "28,00", "30 – 40")."""
+    flat: Flat = {}
+    for name, text in raw.get("yapi", {}).items():
+        flat[f"yapi|{name}"] = Cell(parse_tr_number(text), "bir", _STRUCTURE_UNITS[name])
+    for name, text in raw.get("gelir", {}).items():
+        flat[f"gelir|{name}"] = Cell(parse_tr_number(text), "bir", "TL")
+    for row in raw.get("plan", []):
+        low, high = parse_percent_range(row["oran"])
+        name = norm_label(row["amac"])
+        flat[f"plan|{name}|alt"] = Cell(low, "bir", "%")
+        if high is not None:
+            flat[f"plan|{name}|ust"] = Cell(high, "bir", "%")
+    return flat, tuple(raw.get("absent", []))
+
+
 # --- the answer keys -----------------------------------------------------------------------
 
 
@@ -140,6 +204,7 @@ class GoldDoc:
     pages: tuple[int, ...]  # ftr/realization: one page; fund: plan page, usage page
     raw: dict[str, Any]
     values: Flat
+    absent: tuple[str, ...] = ()  # keys the document does not state
 
 
 def load_gold(path: Path) -> GoldDoc:
@@ -172,6 +237,9 @@ def load_gold(path: Path) -> GoldDoc:
         pages = (raw["plan_sayfa"], raw["usage_sayfa"])
         if "income_sayfa" in raw:
             pages += (raw["income_sayfa"],)
+    elif kind == "izahname":
+        values, absent = _gold_izahname(raw)
+        return GoldDoc(raw["ipo"], kind, belge_id, tuple(raw["pages"]), raw, values, absent)
     else:
         raise ValueError(f"Unknown gold kind: {kind!r}")
     return GoldDoc(raw["ipo"], kind, belge_id, pages, raw, values)
