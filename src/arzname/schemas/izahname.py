@@ -15,12 +15,15 @@ class HalkaArzYapisi(BaseModel):
     halka_aciklik_oncesi: Deger | None = None  # offered shares / capital before the IPO, in %
     halka_aciklik_sonrasi: Deger | None = None  # offered shares / capital after the IPO, in %
     sirket_maliyeti: Deger | None = None  # estimated offering costs borne by the company
+    fiyat: Deger | None = None  # price of one share, only if the prospectus states it
 
     @model_validator(mode="after")
     def _units(self) -> "HalkaArzYapisi":
         counts = [self.sermaye_artirimi, self.ortak_satisi, self.toplam]
         if any(v is not None and v.birim not in ("adet", "lot") for v in counts):
             raise ValueError("Share counts must be in adet or lot")
+        if self.fiyat is not None and self.fiyat.birim not in ("TL", "EUR", "USD"):
+            raise ValueError("The price must be an amount of money")
         for pct in (self.halka_aciklik_oncesi, self.halka_aciklik_sonrasi):
             if pct is not None and pct.birim != "%":
                 raise ValueError("Free float must be a percentage")

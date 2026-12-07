@@ -27,6 +27,7 @@ def summary_problems(summary: IzahnameOzeti, pages: dict[int, str] | None) -> li
         y.halka_aciklik_oncesi,
         y.halka_aciklik_sonrasi,
         y.sirket_maliyeti,
+        y.fiyat,
     ):
         if value is not None:
             problems += value_problems(value, pages)
@@ -56,6 +57,18 @@ def summary_problems(summary: IzahnameOzeti, pages: dict[int, str] | None) -> li
                         f"belgede net {net.deger}",
                     )
                 )
+
+    if y.fiyat is not None and summary.gelir is not None and summary.gelir.brut is not None:
+        # The company's gross income is the price times the shares of the capital increase.
+        calculated = y.fiyat.base_value() * y.sermaye_artirimi.deger
+        if calculated != summary.gelir.brut.base_value():
+            problems.append(
+                Problem(
+                    "price_mismatch",
+                    f"Fiyat {y.fiyat.deger} x sermaye artırımı {y.sermaye_artirimi.deger} "
+                    f"= {calculated}, belgede brüt gelir {summary.gelir.brut.deger}",
+                )
+            )
 
     for plan in summary.plan:
         problems += value_problems(plan.oran_alt, pages)

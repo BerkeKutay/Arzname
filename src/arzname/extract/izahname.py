@@ -10,12 +10,15 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
+
+from pydantic import ValidationError
 
 from arzname.extract.fon import _amount, _ask, _percent, parse_percent_range
 from arzname.llm.client import LlmProvider
 from arzname.llm.log import ModelPrice
 from arzname.schemas import Deger, FonGeliri, FonKullanimPlani, Kaynak
-from arzname.schemas.cikti import DegerCikti, OzetSayfasiCikti, PlanSatiriCikti
+from arzname.schemas.cikti import OzetDegerCikti, OzetSayfasiCikti, PlanSatiriCikti
 from arzname.schemas.izahname import HalkaArzYapisi, IzahnameOzeti
 from arzname.utils.numbers import parse_tr_number
 from arzname.validate.checks import Problem
@@ -30,7 +33,23 @@ _ITEMS = (
     "brut_gelir",
     "net_gelir",
     "sirket_maliyeti",
+    "fiyat",
 )
+
+
+MAX_RETRIES = 2  # CLAUDE.md section 5: a bad answer is asked again at most twice
+
+
+def _ask_page(**kwargs: Any) -> OzetSayfasiCikti:
+    """Ask one page. The model sometimes breaks the schema (a quote over the length limit);
+    a new answer usually fits, so a schema error is retried before it is raised."""
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            return _ask(**kwargs)
+        except ValidationError:
+            if attempt == MAX_RETRIES:
+                raise
+    raise AssertionError("unreachable")
 
 
 @dataclass(frozen=True)
@@ -39,16 +58,31 @@ class SummaryExtraction:
     problems: list[Problem]
 
 
+def fit_quote(text: str, number: str, limit: int = 200) -> str:
+    """Cut a long quote to `limit` characters, as a window around the number.
+
+    The result is still an exact piece of the page, and it still contains the number.
+    """
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    at = text.find(number)
+    if at < 0:
+        return text[:limit]
+    start = max(0, min(at - (limit - len(number)) // 2, len(text) - limit))
+    return text[start : start + limit].strip()
+
+
 def _merge(
     answers: Sequence[tuple[int, OzetSayfasiCikti]],
-) -> tuple[dict[str, tuple[int, DegerCikti]], str, list[tuple[int, PlanSatiriCikti]]]:
-    found: dict[str, tuple[int, DegerCikti]] = {}
+) -> tuple[dict[str, tuple[int, OzetDegerCikti]], str, list[tuple[int, PlanSatiriCikti]]]:
+    found: dict[str, tuple[int, OzetDegerCikti]] = {}
     plan: list[tuple[int, PlanSatiriCikti]] = []
     unit = "TL"
     for sayfa, answer in answers:
         unit = answer.birim_metni or unit
         for name in _ITEMS:
-            item: DegerCikti | None = getattr(answer, name)
+            item: OzetDegerCikti | None = getattr(answer, name)
             if item is not None and name not in found:
                 found[name] = (sayfa, item)
         if answer.plan_satirlari and not plan:  # the plan table sits on one page
@@ -65,7 +99,7 @@ def build_summary(
 
     def source(name: str) -> Kaynak:
         sayfa, item = found[name]
-        return Kaynak(belge_id=belge_id, sayfa=sayfa, alinti=item.alinti)
+        return Kaynak(belge_id=belge_id, sayfa=sayfa, alinti=fit_quote(item.alinti, item.metin))
 
     def count(name: str) -> Deger | None:
         if name not in found:
@@ -91,12 +125,13 @@ def build_summary(
         halka_aciklik_oncesi=percent("halka_aciklik_oncesi"),
         halka_aciklik_sonrasi=percent("halka_aciklik_sonrasi"),
         sirket_maliyeti=money("sirket_maliyeti"),
+        fiyat=money("fiyat"),
     )
     net = money("net_gelir")
     income = FonGeliri(brut=money("brut_gelir"), net=net) if net is not None else None
     plans = []
     for sayfa, row in plan_rows:
-        kaynak = Kaynak(belge_id=belge_id, sayfa=sayfa, alinti=row.alinti)
+        kaynak = Kaynak(belge_id=belge_id, sayfa=sayfa, alinti=fit_quote(row.alinti, row.oran))
         low, high = parse_percent_range(row.oran)
         plans.append(
             FonKullanimPlani(
@@ -117,7 +152,7 @@ def extract_summary(
     belge_id: str,
     log_path: Path,
     prices: Mapping[str, ModelPrice],
-    prompt_version: int = 2,
+    prompt_version: int = 3,
     prompts_dir: Path = Path("prompts"),
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
 ) -> SummaryExtraction:
@@ -130,7 +165,7 @@ def extract_summary(
     answers = [
         (
             sayfa,
-            _ask(
+            _ask_page(
                 prompt_name="izahname_ozet",
                 schema=OzetSayfasiCikti,
                 provider=provider,

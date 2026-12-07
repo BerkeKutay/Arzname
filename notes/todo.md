@@ -148,3 +148,8 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
 - Result, first run with no tuning for this document: 8 of 8 values + 4 of 4 plan rows read correctly and 0 problems (checked by Claude against page images 29-30; not yet checked by Berke): shares 49.000.000 + 21.000.000 = 70.000.000, free float after 28,00%, company cost 131.207.606, gross 1.891.400.000, net 1.760.192.394, plan 10/60/20/10. Free float "before" is not stated in this document (correctly null).
 - Gap found: this izahname states the offer price ("38,60 TL" p. 30); CITAS' does not. The schema has no price field yet. Only 1 IPO shows it, so by the stopping rule it waits unless a second one needs it (adding an optional field is not a fix of a failure; Berke decides).
 - Not a scored number: no gold file exists yet for either izahname, so "8/8" is a manual check on 1 document, not an accuracy figure.
+
+### Price field + robustness (izahname)
+- [x] Optional `fiyat` in `HalkaArzYapisi` (price of one share, only if stated), prompt v3 ("satış fiyatı" only; the first run took "Pay Başına Maliyet 2,7" as the price and the new Python check `price_mismatch` caught it: price x capital-increase shares must equal the company's gross income).
+- [x] ALBTN 3 runs in a row: price 38,60 TL (p. 30), 0 problems. CITAS: price null (not stated), 0 problems.
+- [x] Crash fix: the model sometimes returns a quote over 200 chars and the schema rejected it (twice in a row even after retries). Now `OzetDegerCikti` accepts up to 600 chars and Python cuts a 200-char window around the number (`fit_quote`, still an exact piece of the page). Also: a schema error is retried at most 2 times in `extract_summary`.

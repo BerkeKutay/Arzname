@@ -4,9 +4,9 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from arzname.extract.izahname import build_summary, extract_summary
+from arzname.extract.izahname import build_summary, extract_summary, fit_quote
 from arzname.llm.client import ProviderResponse
-from arzname.schemas.cikti import DegerCikti, OzetSayfasiCikti, PlanSatiriCikti
+from arzname.schemas.cikti import OzetDegerCikti, OzetSayfasiCikti, PlanSatiriCikti
 
 DOC = "4028328c9f52dc40019fd7eb4af2321e"
 PROMPTS_DIR = Path(__file__).parent.parent / "prompts"
@@ -24,8 +24,8 @@ P35 = (
 )
 
 
-def item(text: str, quote: str) -> DegerCikti:
-    return DegerCikti(metin=text, alinti=quote)
+def item(text: str, quote: str) -> OzetDegerCikti:
+    return OzetDegerCikti(metin=text, alinti=quote)
 
 
 def page34() -> OzetSayfasiCikti:
@@ -39,6 +39,7 @@ def page34() -> OzetSayfasiCikti:
         brut_gelir=item("2.211.000.000", "toplam 2.211.000.000 TL brüt"),
         net_gelir=item("2.095.446.697", "2.095.446.697 TL net gelir"),
         sirket_maliyeti=item("115.553.303", "Toplam Maliyet (TL) 115.553.303 15.576.665"),
+        fiyat=None,
         plan_satirlari=[],
     )
 
@@ -54,6 +55,7 @@ def page35(total: str = "36.500.000") -> OzetSayfasiCikti:
         brut_gelir=None,
         net_gelir=None,
         sirket_maliyeti=None,
+        fiyat=None,
         plan_satirlari=[
             PlanSatiriCikti(
                 amac="İşletme Sermayesinin Güçlendirilmesi",
@@ -126,3 +128,63 @@ def test_net_must_equal_gross_minus_company_cost(tmp_path: Path) -> None:
 
     codes = {p.code for p in summary_problems(summary, {34: P34, 35: P35})}
     assert "net_mismatch" in codes
+
+
+def test_price_times_capital_increase_shares_must_equal_gross() -> None:
+    from arzname.validate.izahname_checks import summary_problems
+
+    price = item("73,70", "satış fiyatı 73,70 TL")
+    ok = build_summary([(34, page34()), (35, page35().model_copy(update={"fiyat": price}))], DOC)
+    assert ok is not None and ok.yapi.fiyat is not None
+    pages = {34: P34, 35: P35 + " satış fiyatı 73,70 TL"}
+    assert "price_mismatch" not in {p.code for p in summary_problems(ok, pages)}
+
+    bad = item("70,00", "satış fiyatı 70,00 TL")
+    wrong = build_summary([(34, page34()), (35, page35().model_copy(update={"fiyat": bad}))], DOC)
+    assert wrong is not None
+    assert "price_mismatch" in {p.code for p in summary_problems(wrong, pages)}
+
+
+def test_a_schema_error_is_retried_then_raised(tmp_path: Path) -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    class Flaky:
+        name = "fake"
+
+        def __init__(self, failures: int) -> None:
+            self.calls = 0
+            self.failures = failures
+
+        def complete[T: BaseModel](
+            self, prompt: str, schema: type[T], model: str, images: Sequence[bytes] = ()
+        ) -> ProviderResponse[T]:
+            self.calls += 1
+            if self.calls <= self.failures:
+                schema.model_validate({})  # raises ValidationError
+            parsed = schema.model_validate(page35().model_dump())
+            return ProviderResponse(parsed=parsed, input_tokens=1, output_tokens=1)
+
+    def run_with(provider: Flaky) -> None:
+        extract_summary(
+            provider=provider,
+            model="m",
+            pages={35: P35},
+            belge_id=DOC,
+            log_path=tmp_path / "log.jsonl",
+            prices={},
+            prompts_dir=PROMPTS_DIR,
+        )
+
+    ok = Flaky(failures=2)
+    run_with(ok)
+    assert ok.calls == 3
+    with pytest.raises(ValidationError):
+        run_with(Flaky(failures=3))
+
+
+def test_fit_quote_keeps_the_number_and_stays_an_exact_piece() -> None:
+    text = "a " * 150 + "49.000.000 adet " + "b " * 150
+    cut = fit_quote(text, "49.000.000")
+    assert len(cut) <= 200 and "49.000.000" in cut and cut in text
+    assert fit_quote("kısa 5 metin", "5") == "kısa 5 metin"
