@@ -3,32 +3,92 @@
     "ticker": "HRKET",
     "company": "Hareket Proje Taşımacılığı ve Yük Mühendisliği A.Ş.",
     "broker": "TSKB",
-    "ftr": {"id": "4028328c8f3f759b018f636cf125689d", "page": 41},
-    "realization": {"id": "4028328c9e276fa9019e602ca66236c1", "page": 6},
-    "fund": {"id": "4028328d9b5e6824019b74438c297664", "plan_page": 3, "usage_page": 4}
+    "ftr": {
+      "id": "4028328c8f3f759b018f636cf125689d",
+      "page": 41
+    },
+    "realization": {
+      "id": "4028328c9e276fa9019e602ca66236c1",
+      "page": 6
+    },
+    "fund": {
+      "id": "4028328d9b5e6824019b74438c297664",
+      "plan_page": 3,
+      "usage_page": 4
+    }
   },
   {
     "ticker": "EKDMR",
     "company": "Ekinciler Demir ve Çelik Sanayi A.Ş.",
     "broker": "A1 Capital",
-    "ftr": {"id": "4028328c9d7b22d2019e0b0fece55587", "page": 59},
-    "realization": {"id": "4028328da17e515f01a1b149e63566ba", "page": 4},
-    "fund": {"id": "4028328da17e515f01a1b1468c006659", "plan_page": 6, "usage_page": 6}
+    "ftr": {
+      "id": "4028328c9d7b22d2019e0b0fece55587",
+      "page": 59
+    },
+    "realization": {
+      "id": "4028328da17e515f01a1b149e63566ba",
+      "page": 4
+    },
+    "fund": {
+      "id": "4028328da17e515f01a1b1468c006659",
+      "plan_page": 6,
+      "usage_page": 6
+    }
   },
   {
     "ticker": "ISVEA",
     "company": "İsvea Seramik ve Banyo Ürünleri Sanayi A.Ş.",
     "broker": "Halk Yatırım",
-    "ftr": {"id": "4028328c9ec11d3d019efffe1d17505f", "page": 51},
-    "realization": {"id": "4028328c9f52dc3f01a0575031172285", "page": 4},
-    "fund": {"id": "4028328c9f52dc3f01a06102e49074b7", "plan_page": 3, "usage_page": 3}
+    "ftr": {
+      "id": "4028328c9ec11d3d019efffe1d17505f",
+      "page": 51
+    },
+    "realization": {
+      "id": "4028328c9f52dc3f01a0575031172285",
+      "page": 4
+    },
+    "fund": {
+      "id": "4028328c9f52dc3f01a06102e49074b7",
+      "plan_page": 3,
+      "usage_page": 3
+    }
   },
   {
     "ticker": "ALBTN",
     "company": "Albayrak Hazır Beton Sanayi ve Ticaret A.Ş.",
     "broker": "Tacirler Yatırım",
-    "ftr": {"id": "4028328d9f52dddc019f71e86d2d4236", "page": 26},
-    "realization": {"id": "4028328d9f52dddc01a0010a5095500c", "page": 9},
-    "fund": {"id": "4028328ca17e4f5e01a1c0d586ac18b0", "plan_page": 3, "usage_page": 5}
+    "ftr": {
+      "id": "4028328d9f52dddc019f71e86d2d4236",
+      "page": 26
+    },
+    "realization": {
+      "id": "4028328d9f52dddc01a0010a5095500c",
+      "page": 9
+    },
+    "fund": {
+      "id": "4028328ca17e4f5e01a1c0d586ac18b0",
+      "plan_page": 3,
+      "usage_page": 5,
+      "income_page": 5
+    }
+  },
+  {
+    "ticker": "CITAS",
+    "company": "Çitlekçi Mağazacılık Gıda A.Ş.",
+    "broker": "Tera Yatırım",
+    "ftr": {
+      "id": "4028328d9f52dddc019fd80b4e740b56",
+      "page": 41
+    },
+    "realization": {
+      "id": "4028328da17e515f01a1ac2c4eea04e7",
+      "page": 5
+    },
+    "fund": {
+      "id": "4028328da17e515f01a1ac2e3b1f0547",
+      "plan_page": 4,
+      "usage_page": 4,
+      "income_page": 3
+    }
   }
 ]

@@ -85,3 +85,35 @@ def test_both_calls_are_logged_with_their_prompt_files(tmp_path: Path) -> None:
     )
     files = [r.prompt_file for r in read_calls(tmp_path / "log.jsonl")]
     assert files == ["fon_plan.v2.md", "fon_kullanim.v3.md"]
+
+
+# --- income on a page of its own (held-out ALBTN, CITAS) -------------------------------
+
+
+def test_income_can_be_read_from_another_page(tmp_path: Path) -> None:
+    from arzname.extract.fon import extract_income_page
+
+    result = extract_income_page(
+        provider=FakeProvider(PLAN),  # the answer also holds plan rows: they are ignored
+        page_text=PAGE3,
+        sayfa=3,
+        **common(tmp_path),  # type: ignore[arg-type]
+    )
+    assert result.income is not None
+    assert result.income.net.kaynak.sayfa == 3
+    assert result.problems == []
+
+
+def test_a_page_without_the_income_is_reported_not_guessed(tmp_path: Path) -> None:
+    from arzname.extract.fon import extract_income_page
+    from arzname.schemas.cikti import PlanSayfasiCikti
+
+    nothing = PlanSayfasiCikti(plan_satirlari=[], gelir=None)
+    result = extract_income_page(
+        provider=FakeProvider(nothing),
+        page_text="no amounts here",
+        sayfa=2,
+        **common(tmp_path),  # type: ignore[arg-type]
+    )
+    assert result.income is None
+    assert [p.code for p in result.problems] == ["income_not_found"]

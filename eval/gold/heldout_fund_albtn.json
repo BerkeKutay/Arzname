@@ -1,5 +1,5 @@
 {
-  "_comment": "HELD-OUT set (ALBTN): written by Claude from the page image / text layer BEFORE the first model run. Extractors were frozen. Cells copied as printed. To be hand-checked by Berke.",
+  "_comment": "HELD-OUT set (ALBTN): written by Claude from the page image / text layer BEFORE the first model run. Extractors were frozen. Cells copied as printed. To be hand-checked by Berke. Income added to the key on 2026-12-07 (income_sayfa): it is on a different page than the plan; brut and net only.",
   "ipo": "ALBTN",
   "kind": "fund",
   "belge_id": "4028328ca17e4f5e01a1c0d586ac18b0",
@@ -28,7 +28,19 @@
         "alinti": "Finansal Borçların Azaltılması %10"
       }
     ],
-    "gelir": null
+    "gelir": {
+      "birim_metni": "TL",
+      "brut": {
+        "metin": "1.891.400.000",
+        "alinti": "x"
+      },
+      "tahmini_masraf": null,
+      "gerceklesen_masraf": null,
+      "net": {
+        "metin": "1.768.648.994,41",
+        "alinti": "x"
+      }
+    }
   },
   "usage": {
     "birim_metni": "TL",
@@ -74,5 +86,6 @@
       "kalan": "1.304.162.421,55",
       "alinti": "TOPLAM %100 1.768.648.994,41 464.486.572,86 1.304.162.421,55"
     }
-  }
+  },
+  "income_sayfa": 5
 }

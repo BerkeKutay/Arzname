@@ -21,16 +21,22 @@ from arzname.utils.numbers import parse_tr_number
 from arzname.validate.checks import Problem
 from arzname.validate.ftr_checks import ftr_page_problems
 
+_DATE = re.compile(r"\d{1,2}\.\d{1,2}\.(\d{4})\s*(\D{0,3})")  # "31.12.2025", "31.12.2027T"
 _YEAR = re.compile(r"(\d{4})\D{0,3}")  # P = projection; footnote marks are read as letters
 
 
 def _year(text: str) -> int | None:
     """ "2026" and "2026P" (P = projection) give 2026. "2026/09*" is only part of a year
     (the remaining nine months): None, the column is skipped. A label with no digit at all
-    ("Baz Yıl", "Uç Değer") is not a year column either: skipped. Anything else is an error."""
+    ("Baz Yıl", "Uç Değer") is not a year column either: skipped. So is a year-end date such
+    as "31.12.2025" (an actual), unless it carries a projection marker ("31.12.2027T").
+    Anything else is an error."""
     cleaned = text.strip()
     if not any(char.isdigit() for char in cleaned):
         return None
+    dated = _DATE.fullmatch(cleaned)
+    if dated:  # a year-end date is an actual; only a projection marker makes it a forecast
+        return int(dated.group(1)) if dated.group(2).strip() else None
     match = _YEAR.fullmatch(cleaned)
     if match:
         return int(match.group(1))

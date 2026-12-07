@@ -14,7 +14,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from arzname.config import get_settings
-from arzname.extract.fon import extract_plan_page, extract_usage_page
+from arzname.extract.fon import extract_income_page, extract_plan_page, extract_usage_page
 from arzname.extract.ftr import extract_ftr_page
 from arzname.extract.gerceklesme import extract_page
 from arzname.extract.retry import run_with_retries
@@ -87,6 +87,21 @@ def do_fund(
         lambda r: r.problems,
     )
     income = plan_run.result.income if plan_run.result else None
+    income_problems: list[Problem] = []
+    income_attempts = 0
+    income_ok = True
+    income_page = spec.get("income_page")  # the report prints the income on a page of its own
+    if income_page:
+        income_text = pages[income_page - 1].text
+        income_run = run_with_retries(
+            lambda: extract_income_page(
+                page_text=income_text, belge_id=doc_id, sayfa=income_page, **common
+            ),
+            lambda r: r.problems,
+        )
+        income = income_run.result.income if income_run.result else None
+        income_problems, income_attempts = income_run.problems, income_run.attempts
+        income_ok = income_run.status == Durum.DOGRULANDI
     usage_run = run_with_retries(
         lambda: extract_usage_page(
             page_text=usage_text, belge_id=doc_id, sayfa=usage_page, income=income, **common
@@ -98,16 +113,16 @@ def do_fund(
             session,
             doc_id,
             plans=plan_run.result.plans,
-            income=plan_run.result.income,
+            income=income,
             usage=usage_run.result.rows,
         )
-    good = plan_run.status == usage_run.status == Durum.DOGRULANDI
+    good = income_ok and plan_run.status == usage_run.status == Durum.DOGRULANDI
     walk(
         session,
         doc_id,
         Durum.DOGRULANDI if good else Durum.ELLE_BAKILACAK,
-        plan_run.attempts + usage_run.attempts,
-        [*plan_run.problems, *usage_run.problems],
+        plan_run.attempts + usage_run.attempts + income_attempts,
+        [*plan_run.problems, *income_problems, *usage_run.problems],
     )
 
 

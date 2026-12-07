@@ -165,12 +165,13 @@ def load_gold(path: Path) -> GoldDoc:
         plan_page = PlanSayfasiCikti(**raw["plan"])
         usage_page = KullanimSayfasiCikti(**raw["usage"])
         plans = build_plan_rows(plan_page, belge_id, raw["plan_sayfa"])
-        income = (
-            build_income(plan_page.gelir, belge_id, raw["plan_sayfa"]) if plan_page.gelir else None
-        )
+        income_page = raw.get("income_sayfa", raw["plan_sayfa"])  # income may be on its own page
+        income = build_income(plan_page.gelir, belge_id, income_page) if plan_page.gelir else None
         rows, total = build_usage_rows(usage_page, belge_id, raw["usage_sayfa"])
         values = flat_fund(plans, income, rows, total)
         pages = (raw["plan_sayfa"], raw["usage_sayfa"])
+        if "income_sayfa" in raw:
+            pages += (raw["income_sayfa"],)
     else:
         raise ValueError(f"Unknown gold kind: {kind!r}")
     return GoldDoc(raw["ipo"], kind, belge_id, pages, raw, values)

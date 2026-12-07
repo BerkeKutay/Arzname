@@ -22,7 +22,7 @@ from arzname.analysis.summary import DISCLAIMER
 from arzname.config import get_settings
 from arzname.evaluation.score import Flat, GoldDoc, Score, flat_fund, load_gold, score
 from arzname.evaluation.tracking import DEFAULT_URI, log_run
-from arzname.extract.fon import extract_plan_page, extract_usage_page
+from arzname.extract.fon import extract_income_page, extract_plan_page, extract_usage_page
 from arzname.extract.ftr import extract_ftr_page
 from arzname.extract.gerceklesme import extract_page
 from arzname.llm.client import LlmProvider, RetryingProvider
@@ -64,15 +64,21 @@ def extract(gold: GoldDoc, pdf: Path, provider: LlmProvider, model: str) -> tupl
     plan = extract_plan_page(
         page_text=pages[gold.pages[0] - 1].text, sayfa=gold.pages[0], prices={}, **common
     )
+    income, income_problems = plan.income, 0
+    if len(gold.pages) == 3:  # the report prints the income on a page of its own
+        found = extract_income_page(
+            page_text=pages[gold.pages[2] - 1].text, sayfa=gold.pages[2], prices={}, **common
+        )
+        income, income_problems = found.income, len(found.problems)
     usage = extract_usage_page(
         page_text=pages[gold.pages[1] - 1].text,
         sayfa=gold.pages[1],
-        income=plan.income,
+        income=income,
         prices={},
         **common,
     )
-    flat = flat_fund(plan.plans, plan.income, usage.rows, usage.total)
-    return flat, len(plan.problems) + len(usage.problems)
+    flat = flat_fund(plan.plans, income, usage.rows, usage.total)
+    return flat, len(plan.problems) + len(usage.problems) + income_problems
 
 
 def table(rows: list[dict[str, object]]) -> list[str]:

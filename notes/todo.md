@@ -124,3 +124,14 @@ Rule: extractors are frozen. Run once, report the number, put failures in "known
   - Fund: CRASH, 0/16: an unused usage row prints "-" and `parse_tr_number("- ")` raises. 1st IPO. Also: plan shares/usage on p. 4 but income on p. 3 (like ALBTN limit #4: 2nd IPO).
 - Finder worked on CITAS (page 41 first) but failed on ALBTN.
 - Pending decision (Berke): fix the header-column class (3 IPOs) and the income-on-another-page class (2 IPOs); leave the "-" cell for now (1 IPO).
+
+## Fixes after the CITAS test (2026-12-07): header columns and income page
+- [x] Header columns: `_year` now skips year-end dates such as "31.12.2023" (actuals) but keeps a dated header with a projection marker ("31.12.2027T") as a forecast year; together with the no-digit rule ("Baz Yıl", "Uç Değer") the "header column that is not a forecast year" class is closed (3 IPOs).
+- [x] Income on another page: new `extract_income_page` (reuses the plan prompt, ignores plan rows, reports `income_not_found`); manifest key `income_page`; gold key `income_sayfa`; `extract_to_db` and `run_eval` use it. Verified on CITAS p. 3 (net 2.141.353.500) and ALBTN p. 5.
+- Re-run after the fixes (NOT clean any more, both IPOs were seen): ALBTN FTR 42/42, CITAS FTR 40/40, CITAS realization 15/15; overall held-out 97/161 = 60.2% (`eval/results/heldout_after_header_and_income_fix.md`). Dev set: 387/393 = 98.5%, 0 wrong (no regression; the one extra miss is the usual percent-row variation).
+- Still failing (kept as known limits, not fixed):
+  1. CITAS fund: a "-" cell (nothing used) crashes the number parser (1 IPO).
+  2. ALBTN fund: the document prints the net amount with a typo ("1.768.648,994,41") in one sentence; the model sometimes copies it (crash, a retry usually fixes it) and the validator reports the document's own inconsistencies (kalan -59.596.100,56 vs 59.593.100,56 in its footnote, rows sum off by 3.000).
+  3. ALBTN realization: unsigned "%" column (1 IPO).
+- Database now also holds CITAS (and ALBTN again): 15 documents.
+- Next clean number needs a 6th IPO never used for tuning.

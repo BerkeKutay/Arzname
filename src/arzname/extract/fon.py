@@ -205,6 +205,51 @@ def extract_plan_page(
     return PlanExtraction(plans=plans, income=income, problems=problems)
 
 
+@dataclass(frozen=True)
+class IncomeExtraction:
+    income: FonGeliri | None
+    problems: list[Problem]
+
+
+def extract_income_page(
+    *,
+    provider: LlmProvider,
+    model: str,
+    page_text: str,
+    belge_id: str,
+    sayfa: int,
+    log_path: Path,
+    prices: Mapping[str, ModelPrice],
+    prompt_version: int = 2,
+    prompts_dir: Path = Path("prompts"),
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+) -> IncomeExtraction:
+    """Read only the income sentences of a page. Some reports print the plan table and the
+    income on different pages. It uses the plan prompt; plan rows in the answer are ignored."""
+    answer = _ask(
+        prompt_name="fon_plan",
+        schema=PlanSayfasiCikti,
+        provider=provider,
+        model=model,
+        page_text=page_text,
+        belge_id=belge_id,
+        log_path=log_path,
+        prices=prices,
+        prompt_version=prompt_version,
+        prompts_dir=prompts_dir,
+        now=now,
+    )
+    if answer.gelir is None:
+        return IncomeExtraction(
+            income=None,
+            problems=[Problem("income_not_found", f"Sayfa {sayfa}'da halka arz geliri bulunamadı")],
+        )
+    income = build_income(answer.gelir, belge_id, sayfa)
+    return IncomeExtraction(
+        income=income, problems=plan_page_problems([], income, {sayfa: page_text})
+    )
+
+
 def extract_usage_page(
     *,
     provider: LlmProvider,

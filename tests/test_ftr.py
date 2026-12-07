@@ -235,3 +235,17 @@ def test_label_columns_without_digits_are_skipped(label: str) -> None:
     t = table(("Net Satışlar", ["100", "110", "999"]), years=["2026T", "2027T", label])
     forecasts = build_forecasts(t, DOC, PAGE)
     assert sorted(f.yil for f in forecasts) == [2026, 2027]
+
+
+def test_date_headers_of_actual_year_ends_are_skipped() -> None:
+    # Held-out CITAS: "31.12.2023 ... 2026 B": the dated columns are actuals, not forecasts.
+    t = table(
+        ("Satış Gelirleri", ["3.924", "8.622", "11.655", "16.399"]),
+        years=["31.12.2023", "31.12.2025", "2026 B", "2027 B"],
+    )
+    assert sorted(f.yil for f in build_forecasts(t, DOC, PAGE)) == [2026, 2027]
+
+
+def test_a_dated_header_with_a_projection_marker_is_still_a_forecast_year() -> None:
+    t = table(("Net Satışlar", ["1", "2"]), years=["31.12.2026T", "31.12.2027 B"])
+    assert sorted(f.yil for f in build_forecasts(t, DOC, PAGE)) == [2026, 2027]
